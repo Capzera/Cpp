@@ -101,7 +101,15 @@
 
 ## 4. 新对话冷启动
 
-### 4.1 《新对话冷启动包》（可直接复制到新对话首条）
+### 4.1 《新对话冷启动包》（通用模板 · 可直接复制到新对话首条）
+
+> ⚠️ **本包是通用模板，不绑定任何具体模块。**
+> 「本模块目标」一节只指向 `docs/Collaboration.md` §5.1.1「当前排期第一项」——
+> 助手读到那里就知道该做哪个模块。**模块专项信息（帧族、现状、验收标准）只写在 §5.1.1**，
+> 本包里**不写死任何模块名**。切换模块时**无需修改本包**，直接复制即可。
+>
+> 使用方法：① 复制下面代码块的**全部内容** → ② 粘到新对话首条 →
+> ③ 助手读完八份文档后，先复述进度与目标，**等我确认后才动代码**。
 
 ```
 【模块启动】读取以下文档后，先不要改代码：
@@ -117,17 +125,19 @@
 项目一句话定位：SmartGround 是一个面向 CSP-J/S 与 NOIP 教学的 C++ Qt6 算法可视化沙盒，
                 采用「录制-播放」分离架构，全自绘 UI（零第三方依赖），逐模块交付给 PM 验收。
 
-当前进度节点：笛卡尔坐标系模块（CartesianModule）已由 PM 验收「通过」，按「已完工」计；
-              坐标系二期三项（无撤销栈 / 轴无刻度数字 / 曲线无交点标注）标「二期增强 · 挂起 · 不排期」，
-              待 Batch31_Pending 全部落地后再评估，本轮不排期。
-              Batch31 的十个动画深化方案中 4 个已落地（MergeSort / DijkstraNaive / Kruskal / 并查集）、
-              4 个部分落地（HeapAdjust / Knapsack01 / TopologicalSort / SieveOfEratosthenes）、
-              2 个未落地（QuickSort / KMP），下一阶段输入见 docs/Batch31_Storyboards_Pending.md。
+当前进度节点：
+  - 笛卡尔坐标系模块（CartesianModule）已由 PM 验收「通过」，按「已完工」计。
+    坐标系二期三项（无撤销栈 / 轴无刻度数字 / 曲线无交点标注）标「二期增强 · 挂起 · 不排期」，
+    待 Batch31_Pending 全部落地后再评估，**不是本阶段任务**。
+  - Batch31 的十个动画深化方案：**4 个已落地**（#2 MergeSort / #7 DijkstraNaive /
+    #8 Kruskal / #9 并查集，留在 docs/Batch31_Storyboards.md 做归档）、
+    **4 个部分落地**（#3 HeapAdjust / #4 Knapsack01 / #6 TopologicalSort /
+    #10 SieveOfEratosthenes）、**2 个未落地**（#1 QuickSort / #5 KMP）。
+    下一阶段输入见 docs/Batch31_Storyboards_Pending.md。
 
-本次新对话目标：QuickSortModule（快速排序）动画深化 —— Batch31 方案 #1（31-A 批次第一个）。
-              完整分镜见 docs/Batch31_Storyboards_Pending.md §1「快速排序（QuickSortModule）」。
-              现状：源码中无任何 QS_* 帧标签；pivot 仍是脱离数组的浮空格子 ArrayBlock(400,150)，
-              无递归层带、无基准值徽标、无锁定语义。
+本次新对话目标：见 docs/Collaboration.md §5.1.1「当前排期第一项」—— 读完该节即知本轮做哪个模块、
+              它的分镜来源、现状、帧族与验收标准。**不要凭猜测选模块。**
+              若 §5.1.1 与你的实际意图不符，先向我确认再动手。
 
 必须遵守的硬约束：
   - 视觉与动效一律以 docs/AnimationAesthetics.md 为准；新增视觉概念先写宪法再写代码。
@@ -145,16 +155,19 @@
   - 不编造未确认的设计理念、偏好或结论。
   - 不 push git。
 
-全量回归基线：94 个测试可执行文件中 91 通过 / 3 已知失败
+全量回归基线：94 个测试可执行文件中 91 稳定通过 / 3 已知失败
               （SmartGroundCanvasPolish / SmartGroundStrictAudit / SmartGroundUiPolish，
                见 docs/ModuleStatus.md 顶部「已知失败」小节，BUG-245）。
               这 3 项是改动前既有的缺陷，看到红灯不代表你搞坏了什么。
+              另：SmartGroundPopupEdgeVerify 为像素断言偶发抖动（成功率约 2/3），
+              不计入稳定基线；它偶发失败时先复跑 2 次再判定，不要直接当成新引入缺陷。
+              因此失败项集合可能是 3 项或 4 项，两者都属于正常状态。
 
-验收标准：
-  - 新增 QS_* 帧族断言全绿（递归层带 / 基准值徽标 / 锁定语义 / pivot 归位）。
-  - 两棵构建树重建通过：cmake --build build 与 cmake --build build/tests。
-  - 全量回归不低于 91 通过 / 3 已知失败，且失败项集合与基线完全一致（不得新增红灯）。
-  - docs/AnimationAesthetics.md（新增视觉概念先入宪法）与 docs/ChangeLog.md 已同步。
+验收标准：见 docs/Collaboration.md §5.1.1 该模块条目中的「验收标准」行。
+          通用底线：① 两棵构建树重建通过（cmake --build build 与 cmake --build build/tests）
+          ② 全量回归不低于 91 稳定通过，且失败项集合与基线一致（不得新增稳定红灯）
+          ③ docs/AnimationAesthetics.md（新增视觉概念先入宪法）与 docs/ChangeLog.md 已同步
+          ④ 模块完成的唯一判据是 PM 明确说「通过」。
 ```
 
 ### 4.2 固定问候语
@@ -169,8 +182,8 @@ docs/ChangeLog.md、docs/Collaboration.md、Cursor_Workflow.md、docs/BugLog.md�
 ```
 
 > 这句问候语的四要素是硬性的：**先读文档 → 先复述 → 不改代码 → 等我确认**。
-> 本模块（快速排序）的具体分镜与验收标准见 §4.1 冷启动包；
-> 问候语本身不含模块名与日期，**任何模块的新对话都通用**，不需要按批次改写。
+> 问候语本身**不含模块名、不含日期、不含任何占位符** —— **任何模块的新对话都通用**，
+> 不需要按批次改写。本轮的具体模块信息见 §5.1.1「当前排期第一项」。
 
 ---
 
@@ -193,7 +206,10 @@ docs/ChangeLog.md、docs/Collaboration.md、Cursor_Workflow.md、docs/BugLog.md�
 
 **推进顺序**：按批次优先级 **31-A → 31-B → 31-C** 执行。**要调整顺序必须先问你。**
 
-#### 5.1.1 第一个模块（已定）：`QuickSortModule`
+#### 5.1.1 当前排期第一项（已定）：`QuickSortModule`
+
+> **§4.1 冷启动包的「本次新对话目标」指向本节。** 做完本模块后，把下一项提到本节并同步更新 §5.1 表格的落地状态。
+> 本节是**模块专项信息的唯一载体** —— §4.1 冷启动包不重复这些内容。
 
 | 项 | 内容 |
 |---|---|
@@ -204,7 +220,7 @@ docs/ChangeLog.md、docs/Collaboration.md、Cursor_Workflow.md、docs/BugLog.md�
 | 要落地的新增概念 | ① **递归层带**（数组上方的水平胶囊带，每层一个 `[l..r]`）② **基准值徽标**（紫色，贴在区间左端格上方，取代浮空 pivot 格）③ **锁定语义**（已归位格染绿 + 锁定标记） |
 | 帧族 | `QS_RESET` / `QS_PUSH` / `QS_PIVOT` / `QS_CURSOR` / `QS_CMP_J` / `QS_CMP_I` / `QS_SWAP` / `QS_MEET` / `QS_PIVOT_HOME` / `QS_LOCK` / `QS_POP` / `QS_DONE` |
 | 实现注意 | 新增 `ActionType` 枚举**只允许追加在 `src/engine/AnimFrame.h` 末尾**，不得插入中间 |
-| 验收标准 | ① 新增 `QS_*` 帧族断言全绿（递归层带 / 基准值徽标 / 锁定语义 / pivot 归位）② 两棵构建树重建通过 ③ 全量回归不低于 91 通过 / 3 已知失败，失败项集合与基线完全一致 ④ `docs/AnimationAesthetics.md`（新增视觉概念先入宪法）与 `docs/ChangeLog.md` 已同步 ⑤ **PM 明确说「通过」才算完成** |
+| 验收标准 | ① 新增 `QS_*` 帧族断言全绿（递归层带 / 基准值徽标 / 锁定语义 / pivot 归位）② 两棵构建树重建通过 ③ 全量回归**不低于 91 稳定通过 / 3 已知失败**，且失败项集合与基线完全一致（不得新增**稳定**红灯；`PopupEdgeVerify` 偶发抖动按 §4.1 基线说明处理）④ `docs/AnimationAesthetics.md`（新增视觉概念先入宪法）与 `docs/ChangeLog.md` 已同步 ⑤ **PM 明确说「通过」才算完成** |
 | 前置流程 | 先出动画分镜（含指针、临时视觉结构、标签、颜色/状态语义）交 PM 确认，**确认后才写 C++** |
 
 ### 5.2 暂不排期：坐标系二期三项（**挂起，不在本阶段排期内**）
@@ -231,4 +247,4 @@ docs/ChangeLog.md、docs/Collaboration.md、Cursor_Workflow.md、docs/BugLog.md�
 
 **维护**：本文件随协作方式的演进而更新。新增章节时同步更新 §4.1 冷启动包里的文档清单，否则新对话会读不到新文档。
 
-**最后更新**：2026-11-21（坐标系模块封版收尾：§4.1 冷启动包锁定第一个模块为 `QuickSortModule`；§4.2 固定问候语补注「不含占位符、任何模块通用」；§5.1 补「已落地 4 个不再重复」说明；§5.1.1 新增第一个模块专项（QuickSortModule）；§5.2 改为「暂不排期」并与 Batch31_Pending 排期分开；§5.3 更新为 3 项并关联 BUG-245）
+**最后更新**：2026-11-21（封版收尾第二轮 —— **§4.1 冷启动包通用化**：改为不绑定任何模块的模板，「本次新对话目标」只指向 §5.1.1「当前排期第一项」，模块专项信息（帧族 / 现状 / 验收标准）只保留在 §5.1.1，切换模块时无需修改本包；**§4.1 基线说明补入 `PopupEdgeVerify` 像素断言偶发抖动**（成功率约 2/3，不计入稳定基线，失败时先复跑 2 次再判定，失败项集合 3 或 4 项均属正常）；§4.2 固定问候语注记改为「不含任何占位符、任何模块通用」；§5.1.1 标题改为「当前排期第一项」并加「模块专项信息唯一载体」声明）
