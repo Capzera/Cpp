@@ -10,6 +10,7 @@
 #include <QGraphicsTextItem>
 #include <QPointer>
 #include <QVector>
+#include "ui/UiFonts.h"
 
 class HeapTreeBase : public IModule {
 public:
@@ -44,7 +45,7 @@ public:
             registerArraySlot(block, "heap", i);
         }
         QGraphicsTextItem* arrTitle = m_scene->addText("heap[]（数组存储）");
-        arrTitle->setFont(QFont("Consolas", 12, QFont::Bold));
+        arrTitle->setFont(UiFonts::mixed(12, true));
         arrTitle->setDefaultTextColor(QColor(40, 70, 110));
         arrTitle->setPos(centerX - (n * cellW) / 2.0, arrY + 48);
 
@@ -93,17 +94,17 @@ public:
         }
 
         QGraphicsTextItem* treeTitle = m_scene->addText("完全二叉树结构（heap[i] 的孩子是 heap[2i] 与 heap[2i+1]）");
-        treeTitle->setFont(QFont("Microsoft YaHei UI", 11, QFont::Bold));
+        treeTitle->setFont(UiFonts::mixed(11, true));
         treeTitle->setDefaultTextColor(QColor(120, 130, 145));
         treeTitle->setPos(centerX - 320, treeTop - 96);
 
         m_formulaText = m_scene->addText("左孩子 = 2k　右孩子 = 2k+1　父 = ⌊k/2⌋");
-        m_formulaText->setFont(QFont("Consolas", 13, QFont::Bold));
+        m_formulaText->setFont(UiFonts::mixed(13, true));
         m_formulaText->setDefaultTextColor(QColor(40, 100, 150));
         m_formulaText->setPos(660.0, treeTop - 34);
 
         m_relationText = m_scene->addText("");
-        m_relationText->setFont(QFont("Consolas", 12, QFont::Bold));
+        m_relationText->setFont(UiFonts::mixed(12, true));
         m_relationText->setDefaultTextColor(QColor(190, 110, 40));
         m_relationText->setPos(centerX - 220, arrY + 92);
     }

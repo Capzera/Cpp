@@ -67,7 +67,7 @@ private:
     QTextDocument m_document;
     QGraphicsTextItem* m_textItem = nullptr;
     QTextCursor m_cursor;
-    QString m_family = "Microsoft YaHei UI";
+    QString m_family = "Microsoft YaHei";
     int m_fontSize = 12;
     bool m_bold = false;
     bool m_italic = false;

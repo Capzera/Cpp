@@ -3,6 +3,7 @@
 #include <QPropertyAnimation>
 #include <QFont>
 #include <cmath>
+#include "ui/UiFonts.h"
 HeapBasicsModule::HeapBasicsModule() : m_mathText(nullptr), m_arrayStartX(0), m_treeRootX(0), n(0) {}
 QString HeapBasicsModule::getModuleName() const {
     return "堆基础映射";
@@ -32,11 +33,11 @@ void HeapBasicsModule::buildLayout(QGraphicsScene* scene, const QString& inputDa
     m_arrayStartX = 200 - (n * 60) / 2;
     m_treeRootX = 400;
     m_mathText = createScriptText(m_scene, "");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(180, 50, 50));
     m_mathText->setPos(50, 50);
     QGraphicsTextItem* arrLabel = m_scene->addText("Array View (Index 0~N-1)");
-    arrLabel->setFont(QFont("Arial", 11, QFont::Bold));
+    arrLabel->setFont(UiFonts::mono(11, true));
     arrLabel->setPos(40, 168);
     for (int i = 0; i < n; ++i) {
         ArrayBlock* block = new ArrayBlock(i + 1, m_heap[i], QString::number(i));
@@ -45,7 +46,7 @@ void HeapBasicsModule::buildLayout(QGraphicsScene* scene, const QString& inputDa
         m_arrayBlocks[i + 1] = block;
     }
     QGraphicsTextItem* treeLabel = m_scene->addText("Binary Tree Structure");
-    treeLabel->setFont(QFont("Arial", 11, QFont::Bold));
+    treeLabel->setFont(UiFonts::mono(11, true));
     treeLabel->setPos(430, 168);
     std::function<void(int, int, int)> buildTree = [&](int idx, int x, int y) {
         if (idx > n) return;

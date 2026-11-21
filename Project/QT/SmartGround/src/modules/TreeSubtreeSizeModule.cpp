@@ -1,6 +1,7 @@
 #include "TreeSubtreeSizeModule.h"
 #include <QFont>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 static const QColor kTszPale = QColor(252, 252, 254);
 static const QColor kTszDone = QColor(150, 214, 170);
@@ -29,14 +30,14 @@ void TreeSubtreeSizeModule::buildLayout(QGraphicsScene* scene, const QString& in
     m_valid = true;
 
     m_mathText = createScriptText(scene, "子树大小：后序遍历自底向上，sz[u] = 1 + Σ sz[v]");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(60, 18);
 
     layoutTreeScene(m_children, 1, QPointF(300, 130), 100.0, 110.0);
 
     m_orderTitle = scene->addText("后序遍历序列");
-    m_orderTitle->setFont(QFont("Microsoft YaHei", 11, QFont::Bold));
+    m_orderTitle->setFont(UiFonts::mixed(11, true));
     m_orderTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_orderTitle->setPos(70, 528);
 

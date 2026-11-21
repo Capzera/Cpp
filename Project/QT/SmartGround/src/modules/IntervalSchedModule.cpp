@@ -155,7 +155,7 @@ void IntervalSchedModule::buildLayout(QGraphicsScene* scene, const QString& inpu
         scene->addItem(bar);
 
         QGraphicsTextItem* name = scene->addText(QString("活动 %1").arg(i + 1));
-        name->setFont(UiFonts::cjk(11, true));
+        name->setFont(UiFonts::mixed(11, true));
         name->setDefaultTextColor(QColor(60, 75, 95));
         name->setPos(left - 96, y + 2);
         m_segments.push_back({ranges[i].first, ranges[i].second, bar, name});
@@ -189,12 +189,12 @@ void IntervalSchedModule::buildLayout(QGraphicsScene* scene, const QString& inpu
     }
 
     m_resultText = createScriptText(scene, "");
-    m_resultText->setFont(UiFonts::cjk(13, true));
+    m_resultText->setFont(UiFonts::mixed(13, true));
     m_resultText->setDefaultTextColor(QColor(40, 140, 70));
     m_resultText->setPos(m_timelineLeft, greedyY + 86);
 
     m_counterText = createScriptText(scene, "");
-    m_counterText->setFont(UiFonts::cjk(12, true));
+    m_counterText->setFont(UiFonts::mixed(12, true));
     m_counterText->setDefaultTextColor(QColor(180, 70, 70));
     m_counterText->setPos(m_timelineLeft, greedyY + 118);
 }

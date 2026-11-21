@@ -75,13 +75,13 @@ void EulerSieveModule::buildLayout(QGraphicsScene* scene, const QString& inputDa
     m_scanText->setPos(originX, gridBottom + 24);
 
     m_ruleText = createScriptText(scene, "");
-    m_ruleText->setFont(UiFonts::cjk(13, true));
+    m_ruleText->setFont(UiFonts::mixed(13, true));
     m_ruleText->setDefaultTextColor(QColor(60, 80, 110));
     m_ruleText->setPos(originX, gridBottom + 56);
 
     const double primeX = originX + kColumns * cell + 80.0;
     m_primeTitle = scene->addText("质数库 prime[]");
-    m_primeTitle->setFont(UiFonts::cjk(11, true));
+    m_primeTitle->setFont(UiFonts::mixed(11, true));
     m_primeTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_primeTitle->setPos(primeX, 58.0);
 

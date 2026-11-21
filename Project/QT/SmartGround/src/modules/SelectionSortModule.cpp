@@ -1,9 +1,10 @@
-﻿#include "SelectionSortModule.h"
+#include "SelectionSortModule.h"
 #include <QRegularExpression>
 #include <QPropertyAnimation>
 #include <QParallelAnimationGroup>
 #include <QPointer>
 #include <QFont>
+#include "ui/UiFonts.h"
 SelectionSortModule::SelectionSortModule() : m_mathText(nullptr), m_startX(0) {}
 QString SelectionSortModule::getModuleName() const {
     return "选择排序";
@@ -25,7 +26,7 @@ void SelectionSortModule::buildLayout(QGraphicsScene* scene, const QString& inpu
     n = m_data.size();
     m_startX = 400 - (n * 60) / 2;
     m_mathText = createScriptText(m_scene, "");
-    m_mathText->setFont(QFont("Consolas", 18, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(18, true));
     m_mathText->setDefaultTextColor(QColor(180, 50, 50));
     m_mathText->setPos(300, 30);
     for (int i = 0; i < n; ++i) {
@@ -41,7 +42,7 @@ void SelectionSortModule::buildLayout(QGraphicsScene* scene, const QString& inpu
     m_scene->addItem(m_minBlock);
     m_blocks[1000] = m_minBlock;
     QGraphicsTextItem *minLabel = scene->addText("当前最小值");
-    minLabel->setFont(QFont("Microsoft YaHei", 12, QFont::Bold));
+    minLabel->setFont(UiFonts::mixed(12, true));
     minLabel->setPos(320 - 45, 80);
     m_minIdxBlock = new ArrayBlock(1001, 0, "k");
     m_minIdxBlock->setPos(480, 150);
@@ -49,7 +50,7 @@ void SelectionSortModule::buildLayout(QGraphicsScene* scene, const QString& inpu
     m_scene->addItem(m_minIdxBlock);
     m_blocks[1001] = m_minIdxBlock;
     QGraphicsTextItem *minIdxLabel = scene->addText("当前最小值下标");
-    minIdxLabel->setFont(QFont("Microsoft YaHei", 12, QFont::Bold));
+    minIdxLabel->setFont(UiFonts::mixed(12, true));
     minIdxLabel->setPos(480 - 65, 80);
     m_ptrI = new PointerBlock("i", QColor(220, 50, 50));
     m_ptrI->setPos(m_startX + 30, 350);

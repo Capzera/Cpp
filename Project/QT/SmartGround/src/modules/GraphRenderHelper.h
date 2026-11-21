@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <map>
 #include <utility>
+#include "ui/UiFonts.h"
 
 namespace GraphRenderHelper {
 inline const QColor kAnimIdle = QColor(255, 255, 255);
@@ -60,7 +61,7 @@ inline GraphEdge* findEdge(const std::map<std::pair<int,int>, GraphEdge*>& edges
 
 inline QGraphicsTextItem* addLabel(QGraphicsScene* scene, const QString& text, QPointF pos, int size = 10) {
     QGraphicsTextItem* item = scene->addText(text);
-    item->setFont(QFont("Microsoft YaHei", size, QFont::Bold));
+    item->setFont(UiFonts::forText(text, size, true));
     item->setDefaultTextColor(QColor(60, 75, 95));
     item->setPos(pos);
     return item;

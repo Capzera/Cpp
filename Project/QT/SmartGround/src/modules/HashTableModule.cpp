@@ -57,7 +57,7 @@ void HashTableModule::buildLayout(QGraphicsScene* scene, const QString& inputDat
 
     auto addLabel = [scene](const QString& text, double x, double y) {
         QGraphicsTextItem* item = scene->addText(text);
-        item->setFont(UiFonts::cjk(11, true));
+        item->setFont(UiFonts::mixed(11, true));
         item->setDefaultTextColor(QColor(60, 75, 95));
         item->setPos(x, y);
     };

@@ -452,7 +452,7 @@ void resolvePointerCollisions(std::vector<PointerSlot>& layout) {
         }
         if (!moved) break;
     }
-}
+    }
 }
 
 void IModule::playPointersSync(std::vector<PointerBlock*> ptrs, int startX, int yPos, int spacing) {
@@ -491,13 +491,13 @@ void IModule::playPointersSync(std::vector<PointerBlock*> ptrs, int startX, int 
     for (int i = 0; i < static_cast<int>(owners.size()); ++i) {
         PointerBlock* p = owners[i];
         QPointF targetPos(layout[i].x, yPos);
-        if (m_animated) {
+            if (m_animated) {
             QPropertyAnimation* anim = acquireAnim(p, "pos", 400, QEasingCurve::InOutQuad);
             if (!anim) continue;
             anim->setStartValue(p->pos());
-            anim->setEndValue(targetPos);
+                anim->setEndValue(targetPos);
             anim->start();
-        } else {
+            } else {
             stopAnimFor(p);
             p->setPos(targetPos);
         }
@@ -2055,11 +2055,7 @@ void IModule::drawLabel(const QString& text, QPointF pos, QColor color, int size
     if (!m_scene) return;
     QGraphicsTextItem* item = new QGraphicsTextItem(text);
     item->setDefaultTextColor(color);
-    QFont f("Microsoft YaHei UI");
-    if (f.family().isEmpty() || f.family().contains("Sans")) f = QFont("Segoe UI");
-    f.setPointSize(size);
-    f.setBold(true);
-    item->setFont(f);
+    item->setFont(UiFonts::forText(text, size, true));
     item->setPos(pos);
     item->setZValue(4);
     m_scene->addItem(item);
@@ -2068,10 +2064,7 @@ void IModule::drawCaption(const QString& text, QPointF pos, QColor color, int si
     if (!m_scene) return;
     QGraphicsTextItem* item = new QGraphicsTextItem(text);
     item->setDefaultTextColor(color);
-    QFont f("Microsoft YaHei UI");
-    if (f.family().isEmpty() || f.family().contains("Sans")) f = QFont("Segoe UI");
-    f.setPointSize(size);
-    item->setFont(f);
+    item->setFont(UiFonts::forText(text, size, false));
     item->setPos(pos);
     item->setZValue(4);
     m_scene->addItem(item);

@@ -2,6 +2,7 @@
 #include "ui/UiTheme.h"
 #include <QFont>
 #include <QRegularExpression>
+#include "ui/UiFonts.h"
 
 static const QColor kSegRed = QColor(238, 120, 108);
 static const QColor kSegOrange = QColor(250, 196, 110);
@@ -29,7 +30,7 @@ void SegmentTreeBuildModule::buildLayout(QGraphicsScene* scene, const QString& i
     m_valid = SegmentTreeCommon::parseInput(inputData, m_arr, error);
     m_mathText = createScriptText(scene, m_valid ? "build(1, 1, n, a)：自顶向下递归建树，自底向上 push_up 合并"
                                         : ("输入错误：" + error));
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(50, 22);
     if (!m_valid) return;
@@ -54,7 +55,7 @@ void SegmentTreeBuildModule::buildLayout(QGraphicsScene* scene, const QString& i
         registerArraySlot(block, "a", i);
     }
     QGraphicsTextItem* aTitle = scene->addText("a");
-    aTitle->setFont(QFont("Consolas", 13, QFont::Bold));
+    aTitle->setFont(UiFonts::mixed(13, true));
     aTitle->setDefaultTextColor(QColor(40, 70, 110));
     aTitle->setPos(arrStartX - 40, m_arrY - 2);
 
@@ -108,11 +109,11 @@ void SegmentTreeBuildModule::buildLayout(QGraphicsScene* scene, const QString& i
         ++slotIndex;
     }
     QGraphicsTextItem* trTitle = scene->addText("tr");
-    trTitle->setFont(QFont("Consolas", 13, QFont::Bold));
+    trTitle->setFont(UiFonts::mixed(13, true));
     trTitle->setDefaultTextColor(QColor(40, 70, 110));
     trTitle->setPos(slotStartX - 42, m_trY);
     QGraphicsTextItem* lzTitle = scene->addText("lz");
-    lzTitle->setFont(QFont("Consolas", 13, QFont::Bold));
+    lzTitle->setFont(UiFonts::mixed(13, true));
     lzTitle->setDefaultTextColor(QColor(40, 70, 110));
     lzTitle->setPos(slotStartX - 42, m_lzY);
 

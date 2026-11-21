@@ -11,6 +11,7 @@
 #include <QPushButton>
 #include <QSvgRenderer>
 #include <QTimer>
+#include "ui/UiFonts.h"
 
 AnnotationEditor::AnnotationEditor(Mode mode, const QString& initial, QWidget* parent)
     : QDialog(parent), m_mode(mode) {
@@ -178,14 +179,14 @@ QString AnnotationEditor::content() const {
 void AnnotationEditor::applyStyle() {
     setStyleSheet(QString(
         "QDialog { background:%1; }"
-        "QLabel#editorTitle { font-family:'Microsoft YaHei UI'; font-size:12px; font-weight:600; color:%2; }"
-        "QLabel#editorHint { font-family:'Microsoft YaHei UI'; font-size:10px; color:%3; }"
+        "QLabel#editorTitle { font-family:%11; font-size:12px; font-weight:600; color:%2; }"
+        "QLabel#editorHint { font-family:%11; font-size:10px; color:%3; }"
         "QPlainTextEdit#editorInput { background:%4; border:1px solid %5; border-radius:%6px;"
-        " padding:10px; color:%2; selection-background-color:%7; }"
+        " padding:10px; color:%2; selection-background-color:%7; font-family:%12; }"
         "QPlainTextEdit#editorInput:focus { border:1px solid %8; }"
-        "QLabel#editorPreview { background:%4; border:1px solid %5; border-radius:%6px; padding:10px; color:%2; }"
-        "QTextBrowser#editorPreview { background:%4; border:1px solid %5; border-radius:%6px; color:%2; }"
-        "QPushButton { font-family:'Microsoft YaHei UI'; font-size:11px; padding:7px 20px; border-radius:6px;"
+        "QLabel#editorPreview { background:%4; border:1px solid %5; border-radius:%6px; padding:10px; color:%2; font-family:%12; }"
+        "QTextBrowser#editorPreview { background:%4; border:1px solid %5; border-radius:%6px; color:%2; font-family:%12; }"
+        "QPushButton { font-family:%11; font-size:11px; padding:7px 20px; border-radius:6px;"
         " border:1px solid %5; background:%4; color:%2; }"
         "QPushButton:hover { background:%9; }"
         "QPushButton#editorOk { background:%7; color:white; border:1px solid %7; }"
@@ -199,7 +200,9 @@ void AnnotationEditor::applyStyle() {
           UiTheme::accent().name(),
           UiTheme::borderFocus().name(),
           UiTheme::surfaceHover().name(),
-          UiTheme::accentHover().name()));
+          UiTheme::accentHover().name(),
+          UiFonts::qssMixed(),
+          UiFonts::qssMixed()));
 }
 
 void AnnotationEditor::applyMarkdownPreviewStyle() {
@@ -210,8 +213,8 @@ void AnnotationEditor::applyMarkdownPreviewStyle() {
         "h3 { font-size:13px; font-weight:700; color:#2b3547; margin-top:6px; margin-bottom:3px; }"
         "p  { font-size:12px; color:#33405a; }"
         "li { font-size:12px; color:#33405a; }"
-        "code { font-family:'Cascadia Mono','Consolas'; font-size:11px; background-color:#eef2f9; color:#b8465f; }"
-        "pre { font-family:'Cascadia Mono','Consolas'; font-size:11px; background-color:#f4f7fc; color:#26344d;"
+        "code { font-family:'Consolas','Microsoft YaHei'; font-size:11px; background-color:#eef2f9; color:#b8465f; }"
+        "pre { font-family:'Consolas','Microsoft YaHei'; font-size:11px; background-color:#f4f7fc; color:#26344d;"
         " margin-top:4px; margin-bottom:4px; }"
         "blockquote { font-size:11px; color:#5a6b85; margin-top:4px; margin-bottom:4px; }"
         "table { font-size:11px; color:#33405a; }"

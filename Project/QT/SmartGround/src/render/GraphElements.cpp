@@ -189,7 +189,7 @@ void GraphNode::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidg
         painter->drawText(QRectF(-w / 2.0, -44, w, 18), Qt::AlignCenter, subLabel);
     }
     if (!valueText.isEmpty()) {
-        QFont f("Consolas", 10, QFont::Bold);
+        QFont f = UiFonts::mixed(10, true);
         painter->setFont(f);
         QFontMetrics fm(f);
         int w = fm.horizontalAdvance(valueText) + 12;
@@ -197,7 +197,7 @@ void GraphNode::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidg
         painter->drawText(QRectF(-w / 2.0, 22, w, 18), Qt::AlignCenter, valueText);
     }
     if (!tagText.isEmpty()) {
-        QFont f("Consolas", 10, QFont::Bold);
+        QFont f = UiFonts::mixed(10, true);
         painter->setFont(f);
         QFontMetrics fm(f);
         int tw = fm.horizontalAdvance(tagText) + 14;

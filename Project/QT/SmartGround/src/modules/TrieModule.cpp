@@ -193,7 +193,7 @@ void TrieModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
     if (m_queryWord.isEmpty()) m_queryWord = m_words.empty() ? QString() : m_words.front();
 
     m_wordText = createScriptText(scene, "");
-    m_wordText->setFont(UiFonts::cjk(13, true));
+    m_wordText->setFont(UiFonts::mixed(13, true));
     m_wordText->setDefaultTextColor(QColor(60, 75, 95));
     m_wordText->setPos(150, 62);
 

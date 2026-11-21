@@ -2,6 +2,7 @@
 #include "ui/UiTheme.h"
 #include <QFont>
 #include <QRegularExpression>
+#include "ui/UiFonts.h"
 
 static const QColor kKmpRed = QColor(238, 120, 108);
 static const QColor kKmpBlue = QColor(80, 145, 220);
@@ -29,7 +30,7 @@ void KMPMatchModule::buildLayout(QGraphicsScene* scene, const QString& inputData
               !m_s.contains(QRegularExpression("\\s")) && !m_p.contains(QRegularExpression("\\s"));
     m_mathText = createScriptText(scene, m_valid ? "先求 pi[]，再匹配：主串指针 i 永不回退，模式串靠 pi[] 整体右跳"
                                         : "输入错误：需要两行非空字符串（主串 ≤ 14 字符，模式串 ≤ 10 字符）");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(50, 22);
     if (!m_valid) return;
@@ -39,7 +40,7 @@ void KMPMatchModule::buildLayout(QGraphicsScene* scene, const QString& inputData
     m_pi.assign(m_m + 1, 0);
 
     QGraphicsTextItem* sTitle = scene->addText("s");
-    sTitle->setFont(QFont("Consolas", 13, QFont::Bold));
+    sTitle->setFont(UiFonts::mixed(13, true));
     sTitle->setDefaultTextColor(QColor(40, 70, 110));
     sTitle->setPos(m_sX - 42, m_sY - 2);
     for (int i = 0; i <= m_n; ++i) {
@@ -47,7 +48,7 @@ void KMPMatchModule::buildLayout(QGraphicsScene* scene, const QString& inputData
         cell->setPos(m_sX + i * m_cellW, m_sY);
         m_sCells.push_back(cell);
         QGraphicsTextItem* ch = scene->addText(i == 0 ? "#" : QString(m_s[i - 1]));
-        ch->setFont(QFont("Consolas", 17, QFont::Bold));
+        ch->setFont(UiFonts::mixed(17, true));
         ch->setDefaultTextColor(QColor(35, 45, 60));
         ch->setPos(m_sX + i * m_cellW + m_cellW / 2 - ch->boundingRect().width() / 2, m_sY + 9);
         ch->setZValue(2);
@@ -55,7 +56,7 @@ void KMPMatchModule::buildLayout(QGraphicsScene* scene, const QString& inputData
     }
 
     QGraphicsTextItem* pTitle = scene->addText("p");
-    pTitle->setFont(QFont("Consolas", 13, QFont::Bold));
+    pTitle->setFont(UiFonts::mixed(13, true));
     pTitle->setDefaultTextColor(QColor(40, 70, 110));
     pTitle->setPos(m_sX - 42, m_pY - 2);
     m_pTitle = pTitle;
@@ -64,7 +65,7 @@ void KMPMatchModule::buildLayout(QGraphicsScene* scene, const QString& inputData
         cell->setPos(m_sX + i * m_cellW, m_pY);
         m_pCells.push_back(cell);
         QGraphicsTextItem* ch = scene->addText(i == 0 ? "#" : QString(m_p[i - 1]));
-        ch->setFont(QFont("Consolas", 17, QFont::Bold));
+        ch->setFont(UiFonts::mixed(17, true));
         ch->setDefaultTextColor(QColor(35, 45, 60));
         ch->setPos(m_sX + i * m_cellW + m_cellW / 2 - ch->boundingRect().width() / 2, m_pY + 9);
         ch->setZValue(2);
@@ -72,7 +73,7 @@ void KMPMatchModule::buildLayout(QGraphicsScene* scene, const QString& inputData
     }
 
     QGraphicsTextItem* piTitle = scene->addText("pi");
-    piTitle->setFont(QFont("Consolas", 13, QFont::Bold));
+    piTitle->setFont(UiFonts::mixed(13, true));
     piTitle->setDefaultTextColor(QColor(40, 70, 110));
     piTitle->setPos(m_sX - 42, m_piY);
     for (int i = 1; i <= m_m; ++i) {

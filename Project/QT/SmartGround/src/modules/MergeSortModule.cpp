@@ -1,4 +1,4 @@
-﻿#include "MergeSortModule.h"
+#include "MergeSortModule.h"
 #include <QRegularExpression>
 #include <QPropertyAnimation>
 #include <QVariantAnimation>
@@ -91,16 +91,16 @@ void MergeSortModule::buildLayout(QGraphicsScene* scene, const QString& inputDat
 
     m_levelText = createScriptText(m_scene, "");
     m_levelText->setPos(60, 74);
-    m_levelText->setFont(UiFonts::cjk(12, true));
+    m_levelText->setFont(UiFonts::mixed(12, true));
     m_levelText->setDefaultTextColor(QColor(90, 105, 125));
 
     m_mergeText = createScriptText(m_scene, "");
     m_mergeText->setPos(60, 620);
-    m_mergeText->setFont(UiFonts::cjk(13, true));
+    m_mergeText->setFont(UiFonts::mixed(13, true));
     m_mergeText->setDefaultTextColor(QColor(60, 80, 110));
 
     QGraphicsTextItem* auxTitle = scene->addText("temp[] 合并输出缓冲区");
-    auxTitle->setFont(UiFonts::cjk(11, true));
+    auxTitle->setFont(UiFonts::mixed(11, true));
     auxTitle->setDefaultTextColor(QColor(120, 130, 145));
     auxTitle->setPos(m_startX, kMsTempY - 34);
 }

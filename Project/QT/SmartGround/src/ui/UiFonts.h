@@ -34,19 +34,19 @@ inline QFont mono(int pointSize = 10, bool bold = false) {
     return make(monoFamily(), pointSize, bold);
 }
 
-inline QFont ui(int pointSize = 10, bool bold = false) {
-    return cjk(pointSize, bold);
-}
-
-inline QFont cjkItalic(int pointSize = 10, bool bold = false) {
-    QFont f = cjk(pointSize, bold);
-    f.setItalic(true);
-    return f;
-}
-
 inline QFont mixed(int pointSize = 10, bool bold = false) {
     QFont f = mono(pointSize, bold);
     f.setFamilies({monoFamily(), cjkFamily()});
+    return f;
+}
+
+inline QFont ui(int pointSize = 10, bool bold = false) {
+    return mixed(pointSize, bold);
+}
+
+inline QFont cjkItalic(int pointSize = 10, bool bold = false) {
+    QFont f = mixed(pointSize, bold);
+    f.setItalic(true);
     return f;
 }
 
@@ -57,8 +57,32 @@ inline bool needsCjk(const QString& text) {
     return false;
 }
 
+inline const QString& qssCjk() {
+    static const QString families = QLatin1String("'Microsoft YaHei'");
+    return families;
+}
+
+inline const QString& qssMono() {
+    static const QString families = QLatin1String("'Consolas'");
+    return families;
+}
+
+inline const QString& qssMixed() {
+    static const QString families = QLatin1String("'Consolas','Microsoft YaHei'");
+    return families;
+}
+
 inline QFont forText(const QString& text, int pointSize = 10, bool bold = false) {
     return needsCjk(text) ? mixed(pointSize, bold) : mono(pointSize, bold);
+}
+
+inline QFont appDefault(const QFont& base = QFont()) {
+    QFont f = base;
+    if (f.pointSize() <= 0 && f.pixelSize() <= 0) f.setPointSize(10);
+    f.setFamilies({monoFamily(), cjkFamily()});
+    f.setHintingPreference(QFont::PreferFullHinting);
+    f.setStyleStrategy(QFont::PreferQuality);
+    return f;
 }
 
 inline int cjkTextWidth(const QString& text, int pointSize = 10, bool bold = false) {

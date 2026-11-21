@@ -161,7 +161,7 @@ void MatrixBlock::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWid
     const double gridH = rows * cellHeight;
 
     if (!title.isEmpty()) {
-        painter->setFont(UiFonts::cjk(11, true));
+        painter->setFont(UiFonts::forText(title, 11, true));
         painter->setPen(QColor(40, 70, 110));
         painter->drawText(QRectF(m, -h, gridW, h), Qt::AlignLeft | Qt::AlignVCenter, title);
     }

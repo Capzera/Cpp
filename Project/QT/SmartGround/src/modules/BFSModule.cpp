@@ -4,6 +4,7 @@
 #include <QFont>
 #include <algorithm>
 #include <iterator>
+#include "ui/UiFonts.h"
 
 BFSModule::BFSModule() : m_headPointer(nullptr), m_tailPointer(nullptr), m_mathText(nullptr), m_n(0), m_m(0), m_src(1), m_edgeCount(0), m_valid(false) {
     reset();
@@ -34,7 +35,7 @@ void BFSModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
     GraphModuleUtils::GraphInput input;
     m_valid = GraphModuleUtils::parse(inputData, true, m_options, input);
     m_mathText = createScriptText(scene, m_valid ? "BFS：按层扩展，节点在入队时标记访问" : "输入格式：n m src，随后输入 m 条边 u v");
-    m_mathText->setFont(QFont("Consolas", 15, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(15, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(180, 18);
     if (!m_valid) return;

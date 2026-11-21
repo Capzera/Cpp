@@ -1,9 +1,10 @@
-﻿#include "KruskalModule.h"
+#include "KruskalModule.h"
 #include "GraphModuleUtils.h"
 #include "GraphRenderHelper.h"
 #include <QFont>
 #include <algorithm>
 #include <cmath>
+#include "ui/UiFonts.h"
 
 KruskalModule::KruskalModule() : m_edgePointer(nullptr), m_mathText(nullptr), m_n(0), m_m(0), m_valid(false) {}
 
@@ -35,7 +36,7 @@ void KruskalModule::buildLayout(QGraphicsScene* scene, const QString& inputData)
     options.directed = false;
     m_valid = GraphModuleUtils::parse(inputData, false, options, input);
     m_mathText = createScriptText(scene, m_valid ? "Kruskal：按边权从小到大扫描，用并查集避免成环" : "输入格式：n m，随后输入 m 条无向边 u v w");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(140, 18);
     if (!m_valid) return;

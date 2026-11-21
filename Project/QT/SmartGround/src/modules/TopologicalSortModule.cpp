@@ -1,10 +1,11 @@
-﻿#include "TopologicalSortModule.h"
+#include "TopologicalSortModule.h"
 #include "GraphModuleUtils.h"
 #include "GraphRenderHelper.h"
 #include <QFont>
 #include <QRegularExpression>
 #include <algorithm>
 #include <iterator>
+#include "ui/UiFonts.h"
 
 TopologicalSortModule::TopologicalSortModule() : m_headPointer(nullptr), m_tailPointer(nullptr), m_mathText(nullptr), m_n(0), m_m(0), m_edgeCount(0), m_valid(false) {
     reset();
@@ -37,7 +38,7 @@ void TopologicalSortModule::buildLayout(QGraphicsScene* scene, const QString& in
     options.directed = true;
     m_valid = GraphModuleUtils::parse(inputData, false, options, input);
     m_mathText = createScriptText(scene, m_valid ? "拓扑排序：每次移除入度为 0 的点" : "输入格式：n m，随后输入 m 条有向边 u v");
-    m_mathText->setFont(QFont("Consolas", 16, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(16, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(180, 18);
     if (!m_valid) return;
@@ -111,7 +112,7 @@ void TopologicalSortModule::buildLayout(QGraphicsScene* scene, const QString& in
 
     m_legendText = createScriptText(scene,
         QString("图例：橙=入度为0可出队　绿=已入拓扑序　✕=已删除的边　-1=该边终点入度减1"));
-    m_legendText->setFont(QFont("Microsoft YaHei", 10, QFont::Bold));
+    m_legendText->setFont(UiFonts::mixed(10, true));
     m_legendText->setDefaultTextColor(QColor(110, 125, 145));
     m_legendText->setPos(35, degreeY + 248);
 

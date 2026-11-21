@@ -2,6 +2,7 @@
 #include <QFont>
 #include <QRegularExpression>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 static const QColor kPiRed = QColor(238, 120, 108);
 static const QColor kPiBlue = QColor(80, 145, 220);
@@ -25,18 +26,18 @@ void KMPNextModule::buildLayout(QGraphicsScene* scene, const QString& inputData)
     m_valid = !m_pattern.isEmpty() && m_pattern.size() <= 12 && !m_pattern.contains(QRegularExpression("\\s"));
     m_mathText = createScriptText(scene, m_valid ? "pi[]：p 的前缀函数，p 已加上哨兵 #，下标从 1 开始"
                                         : "输入格式：一行模式串；限制长度 1–12，暂不接受空白字符");
-    m_mathText->setFont(QFont("Consolas", 13, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(13, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(50, 18);
     if (!m_valid) return;
     int m = static_cast<int>(m_pattern.size());
     m_startX = std::max(140, 400 - m * m_cellW);
     QGraphicsTextItem* patternTitle = scene->addText("p");
-    patternTitle->setFont(QFont("Consolas", 12, QFont::Bold));
+    patternTitle->setFont(UiFonts::mixed(12, true));
     patternTitle->setDefaultTextColor(QColor(40, 70, 110));
     patternTitle->setPos(m_startX - 36, 178);
     QGraphicsTextItem* piTitle = scene->addText("pi");
-    piTitle->setFont(QFont("Consolas", 12, QFont::Bold));
+    piTitle->setFont(UiFonts::mixed(12, true));
     piTitle->setDefaultTextColor(QColor(40, 70, 110));
     piTitle->setPos(m_startX - 36, 288);
     for (int i = 0; i <= m; ++i) {
@@ -44,7 +45,7 @@ void KMPNextModule::buildLayout(QGraphicsScene* scene, const QString& inputData)
         cell->setPos(m_startX + i * m_cellW, 195);
         m_charCells[i] = cell;
         QGraphicsTextItem* character = scene->addText(i == 0 ? "#" : QString(m_pattern[i - 1]));
-        character->setFont(QFont("Consolas", 17, QFont::Bold));
+        character->setFont(UiFonts::mixed(17, true));
         character->setDefaultTextColor(QColor(35, 45, 60));
         character->setPos(m_startX + i * m_cellW + m_cellW / 2 - character->boundingRect().width() / 2, 201);
         character->setZValue(2);

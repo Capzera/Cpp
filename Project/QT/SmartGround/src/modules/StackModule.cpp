@@ -1,7 +1,8 @@
-﻿#include "StackModule.h"
+#include "StackModule.h"
 #include <QRegularExpression>
 #include <QPropertyAnimation>
 #include <QFont>
+#include "ui/UiFonts.h"
 StackModule::StackModule() : m_capacity(0), m_ptrTop(nullptr) {}
 QString StackModule::getModuleName() const { return "栈"; }
 QString StackModule::getDefaultInput() const { return "8\nPUSH 10\nPUSH 20\nPUSH 30\nPOP\nPUSH 40"; }
@@ -24,9 +25,9 @@ void StackModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
     }
     m_startX = 400 - ((m_capacity + 1) * 60) / 2;
     QGraphicsTextItem *label = scene->addText("栈 stk[N]");
-    label->setFont(QFont("Microsoft YaHei", 12, QFont::Bold)); label->setPos(m_startX, 234);
+    label->setFont(UiFonts::mixed(12, true)); label->setPos(m_startX, 234);
     m_mathText = createScriptText(scene, "");
-    m_mathText->setFont(QFont("Consolas", 18, QFont::Bold)); m_mathText->setDefaultTextColor(QColor(180, 50, 50));
+    m_mathText->setFont(UiFonts::mixed(18, true)); m_mathText->setDefaultTextColor(QColor(180, 50, 50));
     m_mathText->setPos(300, 100);
     for (int i = 0; i <= m_capacity; ++i) {
         ArrayBlock* b = new ArrayBlock(i, 0); b->setPos(m_startX + i * 60, 300);

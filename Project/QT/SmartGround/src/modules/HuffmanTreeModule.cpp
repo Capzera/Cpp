@@ -437,12 +437,12 @@ void HuffmanTreeModule::buildLayout(QGraphicsScene* scene, const QString& inputD
     computeCodes();
 
     m_arrayTitle = scene->addText("频率数组 a[]");
-    m_arrayTitle->setFont(UiFonts::cjk(12, true));
+    m_arrayTitle->setFont(UiFonts::mixed(12, true));
     m_arrayTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_arrayTitle->setPos(kArrayLeft, kArrayY - 32);
 
     m_phaseText = scene->addText("阶段一：把频率数组升序排序");
-    m_phaseText->setFont(UiFonts::cjk(13, true));
+    m_phaseText->setFont(UiFonts::mixed(13, true));
     m_phaseText->setDefaultTextColor(QColor(70, 110, 170));
     m_phaseText->setPos(40, 52);
 
@@ -492,7 +492,7 @@ void HuffmanTreeModule::buildLayout(QGraphicsScene* scene, const QString& inputD
     m_tableHead3->setPos(kTableX + kTableCol1 + kTableCol2, kTableTop - 28);
 
     m_wplTitle = scene->addText("带权路径长度 WPL = Σ (a[i] × 码长)");
-    m_wplTitle->setFont(UiFonts::cjk(12, true));
+    m_wplTitle->setFont(UiFonts::mixed(12, true));
     m_wplTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_wplTitle->setPos(40, kWplY - 30);
 
@@ -523,7 +523,7 @@ void HuffmanTreeModule::buildLayout(QGraphicsScene* scene, const QString& inputD
     m_noteText->setPos(40, 786);
 
     m_resultText = createScriptText(scene, "");
-    m_resultText->setFont(UiFonts::cjk(13, true));
+    m_resultText->setFont(UiFonts::mixed(13, true));
     m_resultText->setDefaultTextColor(QColor(40, 140, 70));
     m_resultText->setPos(40, 818);
 

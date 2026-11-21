@@ -4,6 +4,7 @@
 #include <QVariantAnimation>
 #include <algorithm>
 #include <cmath>
+#include "ui/UiFonts.h"
 
 static const QColor kDhPale = QColor(252, 252, 254);
 static const QColor kDhTop = QColor(246, 176, 120);
@@ -40,7 +41,7 @@ void DijkstraHeapModule::restoreNodePositions(const std::map<int, QPointF>& posi
 
 void DijkstraHeapModule::layoutPqView(int capacity) {
     m_pqTitle = m_scene->addText("pq 堆（数组化优先队列，元素为 pair(dis, u)）");
-    m_pqTitle->setFont(QFont("Microsoft YaHei", 11, QFont::Bold));
+    m_pqTitle->setFont(UiFonts::mixed(11, true));
     m_pqTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_pqTitle->setPos(m_pqX - 10, m_pqY - 66);
 
@@ -85,7 +86,7 @@ void DijkstraHeapModule::buildLayout(QGraphicsScene* scene, const QString& input
         for (const auto& edge : input.edges) if (edge.w < 0) m_valid = false;
     }
     m_mathText = createScriptText(scene, m_valid ? "堆优化 Dijkstra：数组化优先队列 pq + 懒删除（无 vis 数组）" : "输入格式：n m src，随后输入 m 条非负权边 u v w");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(60, 18);
     if (!m_valid) return;
@@ -103,7 +104,7 @@ void DijkstraHeapModule::buildLayout(QGraphicsScene* scene, const QString& input
     layoutPqView(m_heapCapacity);
 
     m_heapText = createScriptText(scene, "");
-    m_heapText->setFont(QFont("Consolas", 13, QFont::Bold));
+    m_heapText->setFont(UiFonts::mixed(13, true));
     m_heapText->setDefaultTextColor(QColor(40, 70, 110));
     m_heapText->setPos(m_pqX, m_pqY + m_pqCellH + 22);
 

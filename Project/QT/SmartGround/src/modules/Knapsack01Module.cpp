@@ -2,6 +2,7 @@
 #include <QFont>
 #include <QRegularExpression>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 Knapsack01Module::Knapsack01Module() : m_mathText(nullptr), m_gridStartX(0), m_gridStartY(0), W(0), n(0), m_valid(false) {}
 
@@ -36,12 +37,11 @@ void Knapsack01Module::buildLayout(QGraphicsScene* scene, const QString& inputDa
         }
     }
     m_mathText = createScriptText(scene, m_valid ? "01 背包：每件物品只可选一次" : "输入格式：n W，随后输入 n 行 wi vi；限制 n≤8，W≤10");
-    m_mathText->setFont(QFont("Consolas", 15, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(15, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(60, 22);
     if (!m_valid) return;
-    QFont labelFont("Microsoft YaHei UI", 10, QFont::Bold);
-    labelFont.setStyleStrategy(QFont::PreferQuality);
+    QFont labelFont = UiFonts::mixed(10, true);
     int itemStartX = 460 - (n - 1) * 50 - 30;
     QGraphicsTextItem* itemTitle = scene->addText("items：重量 / 价值");
     itemTitle->setFont(labelFont);
@@ -52,7 +52,7 @@ void Knapsack01Module::buildLayout(QGraphicsScene* scene, const QString& inputDa
         scene->addItem(item);
         m_itemBlocks.push_back(item);
         QGraphicsTextItem* valueLabel = scene->addText(QString("v = %1").arg(v[i]));
-        valueLabel->setFont(QFont("Consolas", 10, QFont::Bold));
+        valueLabel->setFont(UiFonts::mixed(10, true));
         valueLabel->setDefaultTextColor(QColor(70, 90, 120));
         valueLabel->setPos(item->pos().x() + 8, item->pos().y() + 48);
     }
@@ -64,7 +64,7 @@ void Knapsack01Module::buildLayout(QGraphicsScene* scene, const QString& inputDa
     m_dpGrid.assign(n + 1, std::vector<ArrayBlock*>(W + 1, nullptr));
     for (int i = 0; i <= n; ++i) {
         QGraphicsTextItem* rowLabel = scene->addText(QString::number(i));
-        rowLabel->setFont(QFont("Consolas", 13, QFont::Bold));
+        rowLabel->setFont(UiFonts::mixed(13, true));
         rowLabel->setDefaultTextColor(QColor(70, 80, 95));
         rowLabel->setPos(m_gridStartX - 40, m_gridStartY + i * 74 + 12);
         for (int j = 0; j <= W; ++j) {
@@ -76,11 +76,11 @@ void Knapsack01Module::buildLayout(QGraphicsScene* scene, const QString& inputDa
         }
     }
     QGraphicsTextItem* iAxis = scene->addText("i");
-    iAxis->setFont(QFont("Consolas", 13, QFont::Bold));
+    iAxis->setFont(UiFonts::mixed(13, true));
     iAxis->setDefaultTextColor(QColor(70, 80, 95));
     iAxis->setPos(m_gridStartX - 40, m_gridStartY - 58);
     QGraphicsTextItem* jAxis = scene->addText("j");
-    jAxis->setFont(QFont("Consolas", 13, QFont::Bold));
+    jAxis->setFont(UiFonts::mixed(13, true));
     jAxis->setDefaultTextColor(QColor(70, 80, 95));
     jAxis->setPos(m_gridStartX + (W + 1) * 30 - 8, m_gridStartY - 58);
 }

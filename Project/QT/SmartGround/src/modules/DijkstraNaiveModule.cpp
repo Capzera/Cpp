@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include "ui/UiFonts.h"
 
 DijkstraNaiveModule::DijkstraNaiveModule() : m_pickPointer(nullptr), m_relaxPointer(nullptr), m_mathText(nullptr), m_n(0), m_m(0), m_src(1), m_edgeCount(0), m_valid(false) {
     reset();
@@ -36,7 +37,7 @@ void DijkstraNaiveModule::buildLayout(QGraphicsScene* scene, const QString& inpu
     m_valid = GraphModuleUtils::parse(inputData, true, m_options, input);
     if (m_valid && input.weighted) for (const auto& edge : input.edges) if (edge.w < 0) m_valid = false;
     m_mathText = createScriptText(scene, m_valid ? "朴素 Dijkstra：每轮扫描全体未确定点，选择 dist 最小者" : "输入格式：n m src，随后输入 m 条非负权边 u v w");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(110, 18);
     if (!m_valid) return;
@@ -108,7 +109,7 @@ void DijkstraNaiveModule::buildCandidateRuler() {
 
     m_rulerText = createScriptText(m_scene,
         QString("候选尺（按 dist 升序）"));
-    m_rulerText->setFont(QFont("Microsoft YaHei", 10, QFont::Bold));
+    m_rulerText->setFont(UiFonts::mixed(10, true));
     m_rulerText->setDefaultTextColor(QColor(110, 125, 145));
     m_rulerText->setPos(rulerX - 6.0, rulerY - 62.0);
 

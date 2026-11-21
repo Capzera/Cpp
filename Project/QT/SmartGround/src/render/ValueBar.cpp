@@ -96,7 +96,7 @@ void ValueBar::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget
     const double subH = m_subLabel.isEmpty() ? 0.0 : 18.0;
 
     if (!m_label.isEmpty()) {
-        painter->setFont(UiFonts::cjk(11, true));
+        painter->setFont(UiFonts::forText(m_label, 11, true));
         painter->setPen(QColor(60, 75, 95));
         painter->drawText(QRectF(0, -labelH, m_maxWidth, labelH), Qt::AlignLeft | Qt::AlignVCenter, m_label);
     }

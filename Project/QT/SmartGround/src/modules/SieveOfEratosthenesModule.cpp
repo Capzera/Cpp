@@ -4,6 +4,7 @@
 #include <QVariantAnimation>
 #include <QPointer>
 #include <cmath>
+#include "ui/UiFonts.h"
 
 static const QColor kSvPale = QColor(252, 252, 254);
 static const QColor kSvPrime = QColor(150, 214, 170);
@@ -36,7 +37,7 @@ void SieveOfEratosthenesModule::buildLayout(QGraphicsScene* scene, const QString
     if (!m_valid) m_n = 0;
 
     m_mathText = createScriptText(scene, m_valid ? "埃氏筛：找到素数 i 后，从 i*i 起划掉 i 的倍数" : "输入格式：单个整数 n（2 ≤ n ≤ 400）");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(60, 18);
     if (!m_valid) return;
@@ -59,13 +60,13 @@ void SieveOfEratosthenesModule::buildLayout(QGraphicsScene* scene, const QString
     }
 
     m_scanText = createScriptText(scene, "");
-    m_scanText->setFont(QFont("Consolas", 13, QFont::Bold));
+    m_scanText->setFont(UiFonts::mixed(13, true));
     m_scanText->setDefaultTextColor(QColor(190, 110, 40));
     m_scanText->setPos(originX, originY + m_rows * cell + 16);
 
     const double primeX = originX + kColumns * cell + 70.0;
     m_primeTitle = scene->addText("素数表 prime[]");
-    m_primeTitle->setFont(QFont("Microsoft YaHei", 11, QFont::Bold));
+    m_primeTitle->setFont(UiFonts::mixed(11, true));
     m_primeTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_primeTitle->setPos(primeX, 58.0);
 

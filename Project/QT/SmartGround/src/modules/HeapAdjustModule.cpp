@@ -2,6 +2,7 @@
 #include <QFont>
 #include <QRegularExpression>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 static const QColor kHgCompare = QColor(255, 214, 140);
 static const QColor kHgSwap = QColor(255, 170, 120);
@@ -36,7 +37,7 @@ void HeapAdjustModule::buildLayout(QGraphicsScene* scene, const QString& inputDa
 
     m_mathText = createScriptText(scene, m_valid ? "堆调整：up() 向上冒泡，down() 向下沉降"
                                          : "输入格式：n，随后 n 个整数；限制 n≤16");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(50, 22);
     if (!m_valid) return;

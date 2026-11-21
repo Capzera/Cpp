@@ -51,7 +51,7 @@ void GcdModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
 
     auto makeLabel = [scene](const QString& text, double x, double y, int size, QColor color) {
         QGraphicsTextItem* item = scene->addText(text);
-        item->setFont(UiFonts::cjk(size, true));
+        item->setFont(UiFonts::forText(text, size, true));
         item->setDefaultTextColor(color);
         item->setPos(x, y);
         return item;

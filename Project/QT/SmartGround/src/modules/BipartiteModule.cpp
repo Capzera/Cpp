@@ -90,7 +90,7 @@ void BipartiteModule::buildLayout(QGraphicsScene* scene, const QString& inputDat
     buildQueueRow(m_n + 2);
 
     m_verdictText = createScriptText(scene, "");
-    m_verdictText->setFont(UiFonts::cjk(14, true));
+    m_verdictText->setFont(UiFonts::mixed(14, true));
     m_verdictText->setDefaultTextColor(QColor(40, 140, 70));
     m_verdictText->setPos(150, 630);
 

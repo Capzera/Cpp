@@ -7,6 +7,7 @@
 #include <QPropertyAnimation>
 #include <QTimer>
 #include <QPointer>
+#include "ui/UiFonts.h"
 TarjanModule::TarjanModule() : stack_base_pos(750, 500) { initGraph(); }
 QString TarjanModule::getModuleName() const { return "Tarjan 强连通分量"; }
 QString TarjanModule::getDefaultInput() const {
@@ -54,7 +55,7 @@ void TarjanModule::addEdge(int u, int v) {
 void TarjanModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
 	m_scene = scene; nodes.clear(); edges.clear(); stack_ui.clear(); m_frames.clear(); initGraph();
 	QGraphicsTextItem *stkText = scene->addText("ins / stk");
-	stkText->setPos(700, 50); stkText->setFont(QFont("Arial", 14, QFont::Bold));
+	stkText->setPos(700, 50); stkText->setFont(UiFonts::mono(14, true));
 	GraphModuleUtils::GraphInput input;
 	GraphModuleUtils::GraphOptions options = m_options;
 	options.directed = true;

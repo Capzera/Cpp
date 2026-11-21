@@ -1,6 +1,7 @@
-﻿#include "MonotonicStackModule.h"
+#include "MonotonicStackModule.h"
 #include <QRegularExpression>
 #include <QPropertyAnimation>
+#include "ui/UiFonts.h"
 
 MonotonicStackModule::MonotonicStackModule() {}
 
@@ -39,7 +40,7 @@ void MonotonicStackModule::buildLayout(QGraphicsScene* scene, const QString& inp
     }
     m_mathText = createScriptText(m_scene, "单调栈：存储未找到下一个更大元素的索引");
     m_mathText->setPos(100, 50);
-    m_mathText->setFont(QFont("Consolas", 11, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(11, true));
 }
 
 std::vector<AnimFrame> MonotonicStackModule::runAlgorithm() {

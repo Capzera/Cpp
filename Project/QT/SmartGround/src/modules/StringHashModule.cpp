@@ -119,7 +119,7 @@ void StringHashModule::buildLayout(QGraphicsScene* scene, const QString& inputDa
 
     auto addLabel = [&](const QString& text, double y, QColor c) {
         QGraphicsTextItem* item = scene->addText(text);
-        item->setFont(UiFonts::cjk(12, true));
+        item->setFont(UiFonts::mixed(12, true));
         item->setDefaultTextColor(c);
         item->setPos(52, y + 6);
         return item;
@@ -136,7 +136,7 @@ void StringHashModule::buildLayout(QGraphicsScene* scene, const QString& inputDa
     m_noteText->setPos(52, 640);
 
     m_resultText = createScriptText(scene, "");
-    m_resultText->setFont(UiFonts::cjk(13, true));
+    m_resultText->setFont(UiFonts::mixed(13, true));
     m_resultText->setDefaultTextColor(QColor(40, 140, 70));
     m_resultText->setPos(52, 676);
 

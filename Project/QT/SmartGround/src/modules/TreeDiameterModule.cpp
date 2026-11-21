@@ -1,6 +1,7 @@
 #include "TreeDiameterModule.h"
 #include <QFont>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 static const QColor kTdPale = QColor(252, 252, 254);
 static const QColor kTdWarm = QColor(248, 198, 150);
@@ -29,14 +30,14 @@ void TreeDiameterModule::buildLayout(QGraphicsScene* scene, const QString& input
     m_valid = true;
 
     m_mathText = createScriptText(scene, "树的直径：两轮 DFS，先找最远点 A，再从 A 找最远点 B");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(60, 18);
 
     layoutTreeScene(m_children, 1, QPointF(340, 140), 104.0, 178.0);
 
     m_depthText = createScriptText(scene, "");
-    m_depthText->setFont(QFont("Consolas", 13, QFont::Bold));
+    m_depthText->setFont(UiFonts::mixed(13, true));
     m_depthText->setDefaultTextColor(QColor(40, 70, 110));
     m_depthText->setPos(70, 560);
 

@@ -1,6 +1,7 @@
 #include "SegmentTreeEditBase.h"
 #include "ui/UiTheme.h"
 #include <QFont>
+#include "ui/UiFonts.h"
 
 void SegmentTreeEditBase::buildLayout(QGraphicsScene* scene, const QString& inputData) {
     m_scene = scene;
@@ -15,7 +16,7 @@ void SegmentTreeEditBase::buildLayout(QGraphicsScene* scene, const QString& inpu
 
 void SegmentTreeEditBase::buildTreeScene(const QString& title, const QString& subtitle) {
     m_mathText = createScriptText(m_scene, title);
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(50, 22);
     if (!m_valid) {
@@ -43,7 +44,7 @@ void SegmentTreeEditBase::buildTreeScene(const QString& title, const QString& su
         registerArraySlot(block, "a", i);
     }
     QGraphicsTextItem* aTitle = m_scene->addText("a");
-    aTitle->setFont(QFont("Consolas", 13, QFont::Bold));
+    aTitle->setFont(UiFonts::mixed(13, true));
     aTitle->setDefaultTextColor(QColor(40, 70, 110));
     aTitle->setPos(arrStartX - 40, m_arrY - 2);
 
@@ -93,7 +94,7 @@ void SegmentTreeEditBase::buildTreeScene(const QString& title, const QString& su
             ++slotIndex;
         }
         QGraphicsTextItem* title = m_scene->addText(row);
-        title->setFont(QFont("Consolas", 13, QFont::Bold));
+        title->setFont(UiFonts::mixed(13, true));
         title->setDefaultTextColor(QColor(40, 70, 110));
         title->setPos(m_slotStartX - 76, y);
         y += layout.rowStep;

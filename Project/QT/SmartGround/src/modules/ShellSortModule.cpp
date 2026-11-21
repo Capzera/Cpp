@@ -3,6 +3,7 @@
 #include <QRegularExpression>
 #include <algorithm>
 #include <cmath>
+#include "ui/UiFonts.h"
 
 static const QColor kShPale = QColor(252, 252, 254);
 static const QColor kShGroup = QColor(160, 190, 240);
@@ -46,14 +47,14 @@ void ShellSortModule::buildLayout(QGraphicsScene* scene, const QString& inputDat
     }
 
     m_mathText = createScriptText(scene, m_valid ? "希尔排序：gap 分组 → 组内插入排序 → gap 折半" : "输入格式：n，随后输入 n 个整数；限制 n≤12");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(70, 18);
     if (!m_valid) return;
 
     int n = static_cast<int>(m_data.size());
     m_startX = std::max(110, 430 - n * 30);
-    QFont labelFont("Microsoft YaHei", 10, QFont::Bold);
+    QFont labelFont = UiFonts::mono(10, true);
     auto addLabel = [scene, labelFont](const QString& text, QPointF pos) {
         QGraphicsTextItem* item = scene->addText(text);
         item->setFont(labelFont);
@@ -72,7 +73,7 @@ void ShellSortModule::buildLayout(QGraphicsScene* scene, const QString& inputDat
     }
 
     m_gapText = createScriptText(scene, "");
-    m_gapText->setFont(QFont("Consolas", 16, QFont::Bold));
+    m_gapText->setFont(UiFonts::mixed(16, true));
     m_gapText->setDefaultTextColor(QColor(190, 110, 40));
     m_gapText->setPos(80, 400);
 

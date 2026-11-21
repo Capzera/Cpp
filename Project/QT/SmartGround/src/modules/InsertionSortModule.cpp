@@ -1,8 +1,9 @@
-﻿#include "InsertionSortModule.h"
+#include "InsertionSortModule.h"
 #include <QRegularExpression>
 #include <QPropertyAnimation>
 #include <QVariantAnimation>
 #include <QFont>
+#include "ui/UiFonts.h"
 
 InsertionSortModule::InsertionSortModule() : m_mathText(nullptr), m_startX(0), m_ptrI(nullptr), m_ptrJ(nullptr), m_keyBlock(nullptr) {}
 
@@ -25,7 +26,7 @@ void InsertionSortModule::buildLayout(QGraphicsScene* scene, const QString& inpu
     m_startX = 400 - (n * 60) / 2;
 
     m_mathText = createScriptText(m_scene, "");
-    m_mathText->setFont(QFont("Consolas", 18, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(18, true));
     m_mathText->setDefaultTextColor(QColor(180, 50, 50));
     m_mathText->setPos(300, 50);
 

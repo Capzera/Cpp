@@ -191,12 +191,12 @@ void EulerModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
     scene->addItem(m_spliceLine);
 
     m_verdictText = createScriptText(scene, "");
-    m_verdictText->setFont(UiFonts::cjk(13, true));
+    m_verdictText->setFont(UiFonts::mixed(13, true));
     m_verdictText->setDefaultTextColor(QColor(40, 140, 70));
     m_verdictText->setPos(150, 682);
 
     m_bridgeText = createScriptText(scene, "");
-    m_bridgeText->setFont(UiFonts::cjk(12, true));
+    m_bridgeText->setFont(UiFonts::mixed(12, true));
     m_bridgeText->setDefaultTextColor(kEuBridge.darker(115));
     m_bridgeText->setPos(150, 720);
 }

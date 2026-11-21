@@ -2,6 +2,7 @@
 #include <QFont>
 #include <QRegularExpression>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 static const QColor kFtOrange = QColor(250, 196, 110);
 static const QColor kFtBlue = QColor(150, 185, 235);
@@ -95,7 +96,7 @@ void FenwickTreeModule::buildLayout(QGraphicsScene* scene, const QString& inputD
 
     m_mathText = createScriptText(scene, m_valid ? "树状数组分层结构：t[i] 位于第 ctz(i) 层，维护区间 [i-lowbit(i)+1, i]"
                                          : "输入格式：n、n 个元素、m、m 行 op x；限制 n≤16，m≤8");
-    m_mathText->setFont(QFont("Microsoft YaHei UI", 12, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(12, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(50, 20);
     if (!m_valid) return;
@@ -140,7 +141,7 @@ void FenwickTreeModule::layoutLevels() {
     }
 
     QGraphicsTextItem* baseTitle = m_scene->addText("a[]");
-    baseTitle->setFont(QFont("Microsoft YaHei UI", 13, QFont::Bold));
+    baseTitle->setFont(UiFonts::mixed(13, true));
     baseTitle->setDefaultTextColor(QColor(40, 70, 110));
     baseTitle->setPos(m_startX - 66, m_arrY + 12);
 
@@ -161,7 +162,7 @@ void FenwickTreeModule::layoutLevels() {
     for (int lv = 0; lv <= m_maxLevel; ++lv) {
         const double levelY = m_arrY - (lv + 1) * m_levelStep;
         QGraphicsTextItem* tag = m_scene->addText(QString("L%1").arg(lv));
-        tag->setFont(QFont("Microsoft YaHei UI", 11, QFont::Bold));
+        tag->setFont(UiFonts::mixed(11, true));
         tag->setDefaultTextColor(QColor(112, 128, 152));
         tag->setPos(m_startX - 76, levelY + 12);
 
@@ -170,18 +171,18 @@ void FenwickTreeModule::layoutLevels() {
                 .arg(1 << lv)
                 .arg(1 << lv)
                 .arg(std::min(m_n, (1 << (lv + 1)) - 1)));
-        note->setFont(QFont("Microsoft YaHei UI", 8));
+        note->setFont(UiFonts::mixed(8, false));
         note->setDefaultTextColor(QColor(138, 150, 170));
         note->setPos(m_startX + rowWidth + 22, levelY + 14);
     }
 
     m_accText = createScriptText(m_scene, "");
-    m_accText->setFont(QFont("Consolas", 13, QFont::Bold));
+    m_accText->setFont(UiFonts::mixed(13, true));
     m_accText->setDefaultTextColor(QColor(180, 60, 40));
     m_accText->setPos(m_startX, m_arrY + 60);
 
     m_formulaText = m_scene->addText("t[i] = a[i-lowbit(i)+1] + ... + a[i]");
-    m_formulaText->setFont(QFont("Consolas", 13, QFont::Bold));
+    m_formulaText->setFont(UiFonts::mixed(13, true));
     m_formulaText->setDefaultTextColor(QColor(80, 100, 130));
     m_formulaText->setPos(m_startX, m_arrY + 88);
 }

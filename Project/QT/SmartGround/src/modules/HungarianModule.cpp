@@ -3,6 +3,7 @@
 #include <QFont>
 #include <QRegularExpression>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 static const QColor kHnLeft = QColor(150, 185, 235);
 static const QColor kHnRight = QColor(250, 200, 150);
@@ -90,7 +91,7 @@ void HungarianModule::buildLayout(QGraphicsScene* scene, const QString& inputDat
     m_valid = true;
 
     m_mathText = createScriptText(scene, "");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(50, 22);
     setScriptText(m_mathText, "匈牙利算法：为每个左部顶点寻找增广路，匹配数逐个增加");
@@ -148,7 +149,7 @@ void HungarianModule::buildLayout(QGraphicsScene* scene, const QString& inputDat
     }
 
     m_resultText = createScriptText(scene, "");
-    m_resultText->setFont(QFont("Consolas", 13, QFont::Bold));
+    m_resultText->setFont(UiFonts::mixed(13, true));
     m_resultText->setDefaultTextColor(QColor(40, 140, 70));
     m_resultText->setPos(m_leftX - 40, m_topY + m_rowGap * m_leftCount + 20);
 }

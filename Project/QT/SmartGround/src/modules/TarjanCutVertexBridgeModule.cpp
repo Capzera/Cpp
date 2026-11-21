@@ -3,6 +3,7 @@
 #include <QFont>
 #include <QRegularExpression>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 static const QColor kTcVisit = QColor(255, 230, 180);
 static const QColor kTcStack = QColor(190, 215, 245);
@@ -74,7 +75,7 @@ void TarjanCutVertexBridgeModule::buildLayout(QGraphicsScene* scene, const QStri
     initGraph();
 
     m_mathText = createScriptText(scene, "");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(50, 22);
 

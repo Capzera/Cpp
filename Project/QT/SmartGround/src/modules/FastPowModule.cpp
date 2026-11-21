@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <climits>
 #include "core/PointerGeometry.h"
+#include "ui/UiFonts.h"
 
 static const QColor kFpPale = QColor(252, 252, 254);
 static const QColor kFpBit = QColor(255, 220, 160);
@@ -63,7 +64,7 @@ void FastPowModule::layoutPanels() {
     registerArraySlot(m_resBlock, "res", 0);
 
     m_stepText = createScriptText(m_scene, "");
-    m_stepText->setFont(QFont("Consolas", 13, QFont::Bold));
+    m_stepText->setFont(UiFonts::mixed(13, true));
     m_stepText->setDefaultTextColor(QColor(40, 70, 110));
     m_stepText->setPos(kFpLeftX, 640);
 }
@@ -102,7 +103,7 @@ void FastPowModule::buildLayout(QGraphicsScene* scene, const QString& inputData)
                ? QString("精确值超出 64 位范围，请输入模数 p 走取模分支")
                : QString("输入格式：a b（精确值）或 a b p（取模）"));
     m_mathText = createScriptText(scene, title);
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(60, 18);
     if (!m_valid) return;
@@ -118,7 +119,7 @@ void FastPowModule::buildLayout(QGraphicsScene* scene, const QString& inputData)
     m_bitCount = bitCount;
 
     m_bitTitle = m_scene->addText("指数 b 的二进制位（最右为第 0 位）");
-    m_bitTitle->setFont(QFont("Microsoft YaHei", 11, QFont::Bold));
+    m_bitTitle->setFont(UiFonts::mixed(11, true));
     m_bitTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_bitTitle->setPos(kFpLeftX, 440);
 

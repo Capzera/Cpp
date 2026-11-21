@@ -284,7 +284,7 @@ void CanvasTableItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
     const qreal h = headerHeight();
 
     if (!m_title.isEmpty()) {
-        painter->setFont(UiFonts::cjk(9, true));
+        painter->setFont(UiFonts::forText(m_title, 9, true));
         painter->setPen(QColor(40, 70, 110));
         painter->drawText(QRectF(0, -h, m_cols * m_cell, h), Qt::AlignLeft | Qt::AlignVCenter, m_title);
     }

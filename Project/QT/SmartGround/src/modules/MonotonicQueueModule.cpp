@@ -78,17 +78,17 @@ void MonotonicQueueModule::buildLayout(QGraphicsScene* scene, const QString& inp
     }
 
     QGraphicsTextItem* aLabel = scene->addText("a[] 原数组");
-    aLabel->setFont(UiFonts::cjk(11, true));
+    aLabel->setFont(UiFonts::mixed(11, true));
     aLabel->setDefaultTextColor(QColor(60, 75, 95));
     aLabel->setPos(30, 106);
 
     m_windowText = createScriptText(scene, "");
-    m_windowText->setFont(UiFonts::cjk(12, true));
+    m_windowText->setFont(UiFonts::mixed(12, true));
     m_windowText->setDefaultTextColor(QColor(70, 110, 170));
     m_windowText->setPos(startX, 186);
 
     QGraphicsTextItem* qLabel = scene->addText("q[] 单调队列（存下标）");
-    qLabel->setFont(UiFonts::cjk(11, true));
+    qLabel->setFont(UiFonts::mixed(11, true));
     qLabel->setDefaultTextColor(QColor(60, 75, 95));
     qLabel->setPos(30, 246);
     for (int i = 0; i < static_cast<int>(m_data.size()); ++i) {
@@ -102,7 +102,7 @@ void MonotonicQueueModule::buildLayout(QGraphicsScene* scene, const QString& inp
     }
 
     QGraphicsTextItem* mLabel = scene->addText("max[] 窗口最大值");
-    mLabel->setFont(UiFonts::cjk(11, true));
+    mLabel->setFont(UiFonts::mixed(11, true));
     mLabel->setDefaultTextColor(QColor(60, 75, 95));
     mLabel->setPos(30, 390);
     for (int i = 0; i < static_cast<int>(m_data.size()); ++i) {

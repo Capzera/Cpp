@@ -184,7 +184,7 @@ void ExgcdModule::buildLayoutBlocks() {
     clearLayoutBlocks();
 
     m_eqTitle = m_scene->addText("第一步：把同余式变形为不定方程");
-    m_eqTitle->setFont(UiFonts::cjk(12, true));
+    m_eqTitle->setFont(UiFonts::mixed(12, true));
     m_eqTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_eqTitle->setPos(kExEqX, kExEqTitleY);
 
@@ -206,7 +206,7 @@ void ExgcdModule::buildLayoutBlocks() {
     }
 
     m_gcdTitle = m_scene->addText("第二步：辗转相除求 gcd(a, b)");
-    m_gcdTitle->setFont(UiFonts::cjk(12, true));
+    m_gcdTitle->setFont(UiFonts::mixed(12, true));
     m_gcdTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_gcdTitle->setPos(kExEqX, kExGcdTitleY);
 
@@ -239,7 +239,7 @@ void ExgcdModule::buildLayoutBlocks() {
 
     const double backTitleY = kExRowY + static_cast<double>(m_rows.size()) * kExRowStep + kExBackTitleGap;
     m_backTitle = m_scene->addText("第三步：递归回代，逐层展开");
-    m_backTitle->setFont(UiFonts::cjk(12, true));
+    m_backTitle->setFont(UiFonts::mixed(12, true));
     m_backTitle->setDefaultTextColor(QColor(60, 75, 95));
     m_backTitle->setPos(kExEqX, backTitleY);
 

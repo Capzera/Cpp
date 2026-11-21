@@ -1,4 +1,4 @@
-﻿#ifndef BFSMODULE_H
+#ifndef BFSMODULE_H
 #define BFSMODULE_H
 #include "IModule.h"
 #include "render/GraphElements.h"

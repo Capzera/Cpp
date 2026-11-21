@@ -1,6 +1,7 @@
 #include "DifferenceModule.h"
 #include <QRegularExpression>
 #include <QFont>
+#include "ui/UiFonts.h"
 
 DifferenceModule::DifferenceModule() {}
 
@@ -25,7 +26,7 @@ void DifferenceModule::buildLayout(QGraphicsScene* scene, const QString& inputDa
     parseTwoRowInput(inputData, m_n, m_m, m_dataA, error);
     if (!error.isEmpty()) {
         m_mathText = createScriptText(scene, "输入错误：" + error);
-        m_mathText->setFont(QFont("Microsoft YaHei UI", 13, QFont::Bold));
+        m_mathText->setFont(UiFonts::mixed(13, true));
         m_mathText->setDefaultTextColor(QColor(180, 50, 50));
         m_mathText->setPos(50, 30);
         return;
@@ -44,7 +45,7 @@ void DifferenceModule::buildLayout(QGraphicsScene* scene, const QString& inputDa
     }
 
     m_mathText = createScriptText(scene, "");
-    m_mathText->setFont(QFont("Consolas", 18, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(18, true));
     m_mathText->setDefaultTextColor(QColor(180, 50, 50));
     m_mathText->setPos(300, 50);
 

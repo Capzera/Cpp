@@ -2,6 +2,7 @@
 #include <QFont>
 #include <QRegularExpression>
 #include <algorithm>
+#include "ui/UiFonts.h"
 
 LISModule::LISModule() : m_ptrI(nullptr), m_ptrJ(nullptr), m_mathText(nullptr), m_startX(0), m_valid(false) {}
 
@@ -30,13 +31,13 @@ void LISModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
         }
     }
     m_mathText = createScriptText(scene, m_valid ? "LIS：先比较 O(N²) 动态规划，再观察 O(N log N) 的 g 数组" : "输入格式：n，随后输入 n 个整数；限制 n≤12");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(75, 18);
     if (!m_valid) return;
     int n = static_cast<int>(m_data.size());
     m_startX = std::max(140, 430 - n * 30);
-    QFont labelFont("Microsoft YaHei", 10, QFont::Bold);
+    QFont labelFont = UiFonts::mono(10, true);
     auto addLabel = [scene, labelFont](const QString& text, QPointF pos) {
         QGraphicsTextItem* item = scene->addText(text);
         item->setFont(labelFont);

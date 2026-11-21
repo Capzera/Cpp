@@ -1,8 +1,9 @@
-﻿#include "BinarySearchHalfOpenModule.h"
+#include "BinarySearchHalfOpenModule.h"
 #include <QRegularExpression>
 #include <QPropertyAnimation>
 #include <QParallelAnimationGroup>
 #include <QFont>
+#include "ui/UiFonts.h"
 BinarySearchHalfOpenModule::BinarySearchHalfOpenModule() : m_target(0), m_n(0), m_ptrL(nullptr), m_ptrR(nullptr), m_ptrMid(nullptr) {}
 QString BinarySearchHalfOpenModule::getModuleName() const {
 	return "二分查找 (左闭右开)";
@@ -43,10 +44,10 @@ void BinarySearchHalfOpenModule::buildLayout(QGraphicsScene* scene, const QStrin
     m_n = m_data.size();
     m_startX = 400 - ((m_n + 1) * 60) / 2;
     QGraphicsTextItem *label = scene->addText("[L, R)  ( L < R, R = mid )");
-    label->setFont(QFont("Microsoft YaHei", 12, QFont::Bold));
+    label->setFont(UiFonts::mixed(12, true));
     label->setPos(m_startX - 120, 250);
     m_mathText = createScriptText(scene, "");
-    m_mathText->setFont(QFont("Consolas", 18, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(18, true));
     m_mathText->setDefaultTextColor(QColor(180, 50, 50));
     m_mathText->setPos(300, 100);
     for (int i = 1; i <= m_n; ++i) {

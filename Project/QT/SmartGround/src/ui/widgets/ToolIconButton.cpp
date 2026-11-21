@@ -286,9 +286,7 @@ void drawTextBox(QPainter& painter, const QRectF& box, const QColor& color) {
     iconPen(painter, color, 1.5);
     painter.drawRect(r);
 
-    QFont f("Segoe UI");
-    f.setPointSize(11);
-    f.setBold(true);
+    QFont f = UiFonts::mono(11, true);
     painter.setFont(f);
     painter.setPen(color);
     painter.drawText(r, Qt::AlignCenter, QString("T"));
@@ -328,9 +326,8 @@ void drawLatex(QPainter& painter, const QRectF& box, const QColor& color) {
     iconPen(painter, color, 1.5);
     painter.drawRect(r);
 
-    QFont f("Cambria Math");
-    if (QFontMetrics(f).horizontalAdvance("∑") <= 0) f = QFont("Segoe UI");
-    f.setPointSize(13);
+    QFont f = UiFonts::mixed(13, true);
+    if (QFontMetrics(f).horizontalAdvance("∑") <= 0) f = UiFonts::cjk(13, true);
     painter.setFont(f);
     painter.setPen(color);
     painter.drawText(r, Qt::AlignCenter, QString("∑"));
@@ -462,6 +459,7 @@ ToolIconButton::ToolIconButton(Kind kind, const QString& tip, QWidget* parent)
     setAttribute(Qt::WA_Hover, true);
     setFixedSize(30, 30);
     setFocusPolicy(Qt::StrongFocus);
+    setFont(UiFonts::mixed(10, false));
 }
 
 void ToolIconButton::setActive(bool on) {
@@ -557,9 +555,7 @@ void ToolIconButton::paintEvent(QPaintEvent*) {
         painter.setBrush(m_active ? UiTheme::accentHover() : UiTheme::accent());
         const QRectF dot = QRectF(rect().right() - 15.0, rect().bottom() - 15.0, 11.0, 11.0);
         painter.drawEllipse(dot);
-        QFont f("Segoe UI");
-        f.setPointSize(7);
-        f.setBold(true);
+        QFont f = UiFonts::mono(7, true);
         painter.setFont(f);
         painter.setPen(UiTheme::textOnAccent());
         painter.drawText(dot, Qt::AlignCenter, m_badge);

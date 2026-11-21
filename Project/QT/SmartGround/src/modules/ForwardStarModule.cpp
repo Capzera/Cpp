@@ -102,7 +102,7 @@ void ForwardStarModule::buildLayout(QGraphicsScene* scene, const QString& inputD
     GraphModuleUtils::GraphInput input;
     m_valid = GraphModuleUtils::parse(inputData, true, m_options, input);
     m_mathText = createScriptText(scene, m_valid ? "链式前向星：head / to / nxt / weight 四列静态数组还原有向图" : "输入格式：n m src，随后输入 m 条边 u v w");
-    m_mathText->setFont(QFont("Consolas", 14, QFont::Bold));
+    m_mathText->setFont(UiFonts::mixed(14, true));
     m_mathText->setDefaultTextColor(QColor(40, 70, 110));
     m_mathText->setPos(40, 18);
     if (!m_valid) return;

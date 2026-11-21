@@ -50,7 +50,7 @@ inline int spaceLg() { return 18; }
 inline int spaceXl() { return 26; }
 
 inline QFont uiFont(int pointSize = 10, bool bold = false) {
-    return UiFonts::cjk(pointSize, bold);
+    return UiFonts::ui(pointSize, bold);
 }
 
 inline QFont monoFont(int pointSize = 10, bool bold = false) {

@@ -97,6 +97,7 @@
 #include "render/SceneGrid.h"
 #include "core/ViewportFitter.h"
 #include <QApplication>
+#include "ui/UiFonts.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), currentModule(nullptr), m_frameIndex(0), m_layoutBuilt(false), m_graphPanelInLayout(false), m_playing(false), m_pendingPause(false) {
     setWindowTitle("| SmartGround - 信奥赛沙盒演示 | By : Capzera | VX : Capzera18655458613 |"); resize(1200, 800);
@@ -685,19 +686,20 @@ void MainWindow::applyStyleSheet() {
         "QWidget#appRoot QWidget { color:%2; }"
         "QWidget#canvasHost { background:%3; }"
         "QWidget#graphPanelHost { background:transparent; }"
-        "QLabel#sectionLabel { font-family:'Microsoft YaHei UI','Segoe UI'; font-size:11px; font-weight:600; color:%4; }"
-        "QLabel#fieldLabel { font-family:'Microsoft YaHei UI','Segoe UI'; font-size:10px; color:%5; }"
-        "QLabel#hintLabel { font-family:'Microsoft YaHei UI','Segoe UI'; font-size:9px; color:%6; }"
-        "QLabel#cartesianObjectName { font-family:'Microsoft YaHei UI','Segoe UI'; font-size:13px; font-weight:600; color:%5; }"
-        "QLabel#cartesianObjectValue { font-family:'Cascadia Mono','Consolas'; font-size:12px; color:%5; }"
-        "QLabel#statusLabel { font-family:'Microsoft YaHei UI','Segoe UI'; font-size:11px; font-weight:600; color:%5;"
+        "QLabel#sectionLabel { font-family:%10; font-size:11px; font-weight:600; color:%4; }"
+        "QLabel#fieldLabel { font-family:%10; font-size:10px; color:%5; }"
+        "QLabel#hintLabel { font-family:%10; font-size:9px; color:%6; }"
+        "QLabel#cartesianObjectName { font-family:%10; font-size:13px; font-weight:600; color:%5; }"
+        "QLabel#cartesianObjectValue { font-family:%11; font-size:12px; color:%5; }"
+        "QLabel#statusLabel { font-family:%10; font-size:11px; font-weight:600; color:%5;"
         " background:%7; padding:8px 14px; border-top:1px solid %8; }"
         "QWidget#statusBar { background:%7; border-top:1px solid %8; }"
-        "QLabel#frameBadge { font-family:'Cascadia Mono','Consolas'; font-size:10px; color:%6;"
+        "QLabel#frameBadge { font-family:%11; font-size:10px; color:%6;"
         " background:%7; padding:2px 6px; border-radius:6px; }"
-        "QLabel#versionBadge { font-family:'Cascadia Mono','Consolas'; font-size:9px; color:%6;"
+        "QLabel#versionBadge { font-family:%11; font-size:9px; color:%6;"
         " background:transparent; padding:2px 2px 2px 10px; }"
-    ).arg(surface, textPrimary, canvasBg, textSecondary, textPrimary, textMuted, surfaceAlt, border));
+    ).arg(surface, textPrimary, canvasBg, textSecondary, textPrimary, textMuted, surfaceAlt, border,
+         UiFonts::qssMixed(), UiFonts::qssMono()));
 }
 
 void MainWindow::onBtnStepBackClicked() {

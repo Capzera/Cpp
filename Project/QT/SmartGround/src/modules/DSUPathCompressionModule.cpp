@@ -157,17 +157,17 @@ void DSUPathCompressionModule::buildLayout(QGraphicsScene* scene, const QString&
     m_codeText->setPos(60, 480);
 
     m_heightText = createScriptText(scene, "");
-    m_heightText->setFont(UiFonts::cjk(12, true));
+    m_heightText->setFont(UiFonts::mixed(12, true));
     m_heightText->setDefaultTextColor(kDpHeight.darker(115));
     m_heightText->setPos(60, 640);
 
     QGraphicsTextItem* paTitle = scene->addText("pa[] 父指针");
-    paTitle->setFont(UiFonts::cjk(11, true));
+    paTitle->setFont(UiFonts::mixed(11, true));
     paTitle->setDefaultTextColor(QColor(120, 130, 145));
     paTitle->setPos(540, 440);
 
     QGraphicsTextItem* szTitle = scene->addText("sz[] 集合大小");
-    szTitle->setFont(UiFonts::cjk(11, true));
+    szTitle->setFont(UiFonts::mixed(11, true));
     szTitle->setDefaultTextColor(QColor(120, 130, 145));
     szTitle->setPos(540, 540);
     for (int i = 1; i <= n; ++i) {

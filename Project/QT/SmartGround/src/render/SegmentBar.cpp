@@ -57,7 +57,7 @@ void SegmentBar::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidg
     painter->drawRoundedRect(QRectF(0, 0, barWidth(), m_height), m_radius, m_radius);
 
     if (!m_text.isEmpty()) {
-        painter->setFont(UiFonts::cjk(m_fontSize, true));
+        painter->setFont(UiFonts::forText(m_text, m_fontSize, true));
         painter->setPen(m_muted ? QColor(160, 166, 176) : QColor(38, 50, 68));
         painter->drawText(QRectF(0, 0, barWidth(), m_height), Qt::AlignCenter, m_text);
     }

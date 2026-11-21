@@ -1,5 +1,6 @@
 #include "TableIconButton.h"
 #include "ui/UiTheme.h"
+#include "ui/UiFonts.h"
 #include <QPainter>
 #include <QPainterPath>
 #include <QMouseEvent>
@@ -174,6 +175,7 @@ TableIconButton::TableIconButton(Icon icon, const QString& tip, QWidget* parent)
     setAttribute(Qt::WA_Hover, true);
     setFixedSize(26, 26);
     setFocusPolicy(Qt::StrongFocus);
+    setFont(UiFonts::mixed(10, false));
 }
 
 void TableIconButton::paintIcon(QPainter& painter, Icon icon, const QRectF& box, const QColor& color) {

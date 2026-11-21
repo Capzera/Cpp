@@ -123,12 +123,12 @@ void RadixSortModule::buildLayout(QGraphicsScene* scene, const QString& inputDat
     }
 
     QGraphicsTextItem* srcLabel = scene->addText("a[] 当前序列");
-    srcLabel->setFont(UiFonts::cjk(11, true));
+    srcLabel->setFont(UiFonts::mixed(11, true));
     srcLabel->setDefaultTextColor(QColor(60, 75, 95));
     srcLabel->setPos(40, 90);
 
     QGraphicsTextItem* bucketLabel = scene->addText("按当前位分的 10 个桶");
-    bucketLabel->setFont(UiFonts::cjk(11, true));
+    bucketLabel->setFont(UiFonts::mixed(11, true));
     bucketLabel->setDefaultTextColor(QColor(60, 75, 95));
     bucketLabel->setPos(40, 154);
 

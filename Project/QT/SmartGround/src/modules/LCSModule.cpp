@@ -83,12 +83,12 @@ void LCSModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
     }
 
     QGraphicsTextItem* aLabel = scene->addText("串 a[]");
-    aLabel->setFont(UiFonts::cjk(11, true));
+    aLabel->setFont(UiFonts::mixed(11, true));
     aLabel->setDefaultTextColor(QColor(40, 70, 110));
     aLabel->setPos(aStartX, kLcStrY - 26);
 
     QGraphicsTextItem* bLabel = scene->addText("串 b[]");
-    bLabel->setFont(UiFonts::cjk(11, true));
+    bLabel->setFont(UiFonts::mixed(11, true));
     bLabel->setDefaultTextColor(QColor(40, 70, 110));
     bLabel->setPos(bStartX, kLcStrY - 26);
 
@@ -127,7 +127,7 @@ void LCSModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
     }
 
     m_traceLabel = scene->addText("回溯路径（从 dp[n][m] 沿对角线走回 (0,0)）");
-    m_traceLabel->setFont(UiFonts::cjk(11, true));
+    m_traceLabel->setFont(UiFonts::mixed(11, true));
     m_traceLabel->setDefaultTextColor(QColor(60, 75, 95));
     m_traceLabel->setPos(40, 592);
     for (int i = 0; i < m_n; ++i) {
@@ -152,7 +152,7 @@ void LCSModule::buildLayout(QGraphicsScene* scene, const QString& inputData) {
     m_noteText->setPos(40, 712);
 
     m_resultText = createScriptText(scene, "");
-    m_resultText->setFont(UiFonts::cjk(13, true));
+    m_resultText->setFont(UiFonts::mixed(13, true));
     m_resultText->setDefaultTextColor(QColor(40, 140, 70));
     m_resultText->setPos(40, 746);
 

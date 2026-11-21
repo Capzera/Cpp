@@ -4,6 +4,7 @@
 #include <QParallelAnimationGroup>
 #include <QPointer>
 #include <QFont>
+#include "ui/UiFonts.h"
 
 void TwoRowArrayModule::parseTwoRowInput(const QString& inputData, int& n, int& m,
                                          std::vector<int>& first, QString& error) {
@@ -28,7 +29,7 @@ void TwoRowArrayModule::buildTwoRowLayout(QGraphicsScene* scene, const std::vect
     const int startX = 400 - ((m_n + 2) * static_cast<int>(cellW)) / 2;
     for (const RowSpec& row : rows) {
         QGraphicsTextItem* label = scene->addText(row.title);
-        label->setFont(QFont("Microsoft YaHei UI", 12, QFont::Bold));
+        label->setFont(UiFonts::mixed(12, true));
         label->setPos(startX - 100, row.y - 2);
         for (int i = 0; i < row.count; ++i) {
             const int dataIndex = row.startIndex + i;
