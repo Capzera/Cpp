@@ -12,10 +12,11 @@
 > 核对方法：逐条比对本文的帧标签与 `src/modules/*.cpp` 的实际实现（`ActionType` 枚举与 `m_frames.push_back` 调用点）。
 > **已落地的部分留在本文做归档**，**未落地 / 部分落地的部分已拆出**为下一阶段输入 `docs/Batch31_Storyboards_Pending.md`。
 
-### ✅ 已落地（4 项）—— 原文保留在本文件做归档
+### ✅ 已落地（5 项）—— 原文保留在本文件做归档
 
 | 序 | 模块 | 落地批次 | 实际实现 | 验收测试 |
 |---|---|---|---|---|
+| 1 | `QuickSortModule` | **第 39 批（PM 验收通过）** | 专属 `QS_*` 帧族 12 帧（`QS_RESET` / `QS_PUSH` / `QS_PIVOT` / `QS_CURSOR` / `QS_CMP_J` / `QS_CMP_I` / `QS_SWAP` / `QS_MEET` / **`QS_PIVOT_SWAP`** / `QS_LOCK` / `QS_POP` / `QS_DONE`）。**递归层带**（宽度正比区间长度 · 栈顶靛 / 父层浅紫）· **基准值徽标**（跟随基准值移动 · 只在 `QS_LOCK` 淡出 · 宽度按文字自适应）· **锁定语义**（绿格 + 右上角小锁角标 · 琥珀→绿两段式）· **基准归位双向交换显式可见**。**提案的 `QS_PIVOT_HOME` 落地为 `QS_PIVOT_SWAP`**（实际用显式 Hoare 双向互换）。**视觉宪法见 `docs/AnimationAesthetics.md` §11** | `SmartGroundQuickSortVisual`（66 项断言全绿） |
 | 2 | `MergeSortModule` | 第 32 批重构级改造 | 独立 `MS_*` 帧族：`MS_SPLIT` / `MS_REC` / `MS_MERGE_OPEN` / `MS_CMP` / `MS_PICK` / `MS_APPEND` / `MS_COPY` / `MS_DONE`。**提案的 `MS_PICK_L` / `MS_PICK_R` 合并为单个 `MS_PICK`**。`kMsGap = 20.0` 实现「真的裂开」，`kMsTempY = 350.0` 的 `temp[] 合并输出缓冲区` 行 | `SmartGroundBatch31` |
 | 7 | `DijkstraNaiveModule` | 第 31 批 | `buildCandidateRuler()` + 标签「候选尺（按 dist 升序）」；`DJ_CANDIDATE` / `DJ_CHOOSE` / `DJ_RELAX_KEEP` 对应提案的候选尺与新旧值对比。**标签前缀为 `DJ_` 而非提案的 `DS_`** | `SmartGroundBatch31` |
 | 8 | `KruskalModule` | 第 31 批 | `KR_FIND_STEP`（逐跳 find）+ `KR_FIND_ROOT` + `KR_CYCLE`（成环反证）。**标签前缀为 `KR_` 而非提案的 `KU_`**。**缺**右侧并查集森林小树 | `SmartGroundBatch31` |
@@ -30,12 +31,12 @@
 | 6 | `TopologicalSortModule` | `TS_EDGE_DELETE` + `TS_CYCLE` + `TS_NEW_ZERO`（**比提案多**） | 入度表与图结点同序对齐；边中点 `-1` 徽标；删边 ✕ 标记 |
 | 10 | `SieveOfEratosthenesModule` | `SV_PRIME_LIST` + `SV_CROSS_BATCH`（逐个划的节奏动画） | `i*i` 起点的紫色区间标记；扫描指针轨；质数逐个飞入归档 |
 
-### ❌ 未落地（2 项）—— 原文已搬入 `docs/Batch31_Storyboards_Pending.md`
+### ✅ 未落地 → 已落地（2 项中的 #1 已完成）—— 原文已搬入 `docs/Batch31_Storyboards_Pending.md`
 
 | 序 | 模块 | 现状 |
 |---|---|---|
-| 1 | `QuickSortModule` | 源码中**无任何 `QS_*` 帧标签**。仍是提案描述的旧状：浮空 pivot 格 `ArrayBlock(1000, 0, "pivot")` 位于 `(400, 150)`、`showValue = false`；无递归层带；无基准值徽标；无锁定语义 |
-| 5 | `KMPNextModule` + `KMPMatchModule` | 帧标签仍是旧的 `KMP_*` / `KMPM_*`；无跨格紫色括线；无长度编码匹配条；失配时已匹配前缀不变灰 |
+| 1 | `QuickSortModule` | ✅ **已落地（第 39 批 · PM 验收通过）** —— 专属 `QS_*` 帧族 12 帧 + 递归层带 + 基准值徽标 + 锁定语义 + 基准归位双向交换。视觉宪法见 `docs/AnimationAesthetics.md` §11；验收测试 `SmartGroundQuickSortVisual`（66 项断言全绿） |
+| 5 | `KMPNextModule` + `KMPMatchModule` | ❌ 帧标签仍是旧的 `KMP_*` / `KMPM_*`；无跨格紫色括线；无长度编码匹配条；失配时已匹配前缀不变灰 |
 
 ### 审阅要点的现状
 
@@ -43,7 +44,7 @@
 
 | # | 要点 | 现状 |
 |---|---|---|
-| 1 | 是否认可「通用视觉契约」作为统一基线 | ✅ **已被实践采纳** —— 4 个已落地方案的配色与运动语义均遵循该契约 |
+| 1 | 是否认可「通用视觉契约」作为统一基线 | ✅ **已被实践采纳** —— 5 个已落地方案的配色与运动语义均遵循该契约（快排更进一步**新立了 §11 分治类视觉语言**，成为同族模块的可复用基线） |
 | 2 | 是否有需加强 / 削弱的方案 | ⏳ **待确认** —— 部分落地的 4 项究竟补到哪一档，需 PM 定 |
 | 3 | 优先级排期（31-A/B/C/D）是否符合期望 | ⏳ **待确认** —— 已落地情况与排期不完全一致（#7 #8 #9 属 31-C 却先落地） |
 | 4 | 是否有模块希望替换成其他备选 | ✅ **部分消解** —— 备选中的「笛卡尔坐标系」已于批 32 落地并验收通过；其余备选（线段树合并版 / Bellman-Ford / Floyd / 区间 DP / 树上 DP / 状压 DP / 线性筛 / 堆综合操作 / 双向链表）仍待定 |

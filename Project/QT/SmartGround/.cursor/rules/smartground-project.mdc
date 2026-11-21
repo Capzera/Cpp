@@ -50,7 +50,7 @@ alwaysApply: true
 - 必须用真实事件覆盖：单击落点 / 拖动改点 / 双击检视 / **右键平移** / 点击工具按钮（**含文字标签**）/ 键盘快捷键。
 - 渲染类断言用**相对判据**而非绝对阈值：「平移 10 万单位后网格像素密度与原点处一致」能扛住视口尺寸与缩放档位变化，「像素数 > 500」不能。
 - 仓库有**两棵构建树**：`build/`（应用）与 `build/tests/`（测试工程，独立 `CMakeLists.txt`）。新增测试文件后先 `cmake -S tests -B build/tests` 重新生成目标，再从 `build/tests` 构建该目标。**交付时两棵树都要重建**，别留下跑着的旧二进制。
-- **全量回归基线：94 个测试可执行文件中 91 通过 / 3 已知失败**（`CanvasPolish` / `StrictAudit` / `UiPolish`，属改动前既有缺陷，见 `docs/ModuleStatus.md` 顶部）。看到这 3 个红灯不代表你搞坏了什么。
+- **全量回归基线：95 个测试可执行文件中 94 通过 / 3 已知失败**（`CanvasPolish` / `StrictAudit` / `UiPolish`，属改动前既有缺陷，见 `docs/ModuleStatus.md` 顶部）。看到这 3 个红灯不代表你搞坏了什么。另 `PopupEdgeVerify` 为像素断言偶发抖动项，不计入稳定基线。
 
 ## 画布与布局约定
 

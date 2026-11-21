@@ -113,11 +113,13 @@
 
 ```
 【模块启动】读取以下文档后，先不要改代码：
-  docs/AnimationAesthetics.md      （视觉与美学宪法 —— 颜色语义 / 运动语义 / 布局分层 / 开关语义 / 状态收尾 / 坐标系画布语义 / 字体与字符集规范）
+  docs/AnimationAesthetics.md      （视觉与美学宪法 —— 颜色语义 / 运动语义 / 布局分层 / 开关语义 / 状态收尾 /
+                                     坐标系画布语义 / 字体与字符集规范 / §11 分治类算法的专属视觉语言）
   docs/Architecture.md             （技术结构 —— 录制-播放机制 / IModule / 公共动画辅助 / 坐标系子系统 / 模块开发七步与常见陷阱）
   docs/ModuleStatus.md             （模块完成度 / 验收测试 / 未决问题 / 顶部「已知失败」小节）
   docs/ChangeLog.md                （批次变更历史）
   docs/Collaboration.md            （协作协议 —— 就是本文件）
+  docs/Batch31_Storyboards_Pending.md（批 31 未落地 / 部分落地方案的分镜正文 —— §5.1.1 会指明该读哪一节）
   Cursor_Workflow.md               （分镜工作流与视觉设计要求）
   docs/BugLog.md                   （已知问题与修复记录）
   .cursorrules                     （项目规则 —— 条款唯一主文件）
@@ -129,11 +131,14 @@
   - 笛卡尔坐标系模块（CartesianModule）已由 PM 验收「通过」，按「已完工」计。
     坐标系二期三项（无撤销栈 / 轴无刻度数字 / 曲线无交点标注）标「二期增强 · 挂起 · 不排期」，
     待 Batch31_Pending 全部落地后再评估，**不是本阶段任务**。
-  - Batch31 的十个动画深化方案：**4 个已落地**（#2 MergeSort / #7 DijkstraNaive /
-    #8 Kruskal / #9 并查集，留在 docs/Batch31_Storyboards.md 做归档）、
+  - Batch31 的十个动画深化方案：**5 个已落地**（#1 QuickSort ✅ 第 39 批 PM 验收通过 /
+    #2 MergeSort / #7 DijkstraNaive / #8 Kruskal / #9 并查集；已落地的留在
+    docs/Batch31_Storyboards.md 做归档）、
     **4 个部分落地**（#3 HeapAdjust / #4 Knapsack01 / #6 TopologicalSort /
-    #10 SieveOfEratosthenes）、**2 个未落地**（#1 QuickSort / #5 KMP）。
+    #10 SieveOfEratosthenes）、**1 个未落地**（#5 KMP）。
     下一阶段输入见 docs/Batch31_Storyboards_Pending.md。
+  - **docs/AnimationAesthetics.md §11「分治类算法的专属视觉语言」已立法**（递归层带 /
+    基准值徽标 / 锁定语义 / 互换飞行的两条硬性条款）。同族新模块**优先复用**，不要另立一套。
 
 本次新对话目标：见 docs/Collaboration.md §5.1.1「当前排期第一项」—— 读完该节即知本轮做哪个模块、
               它的分镜来源、现状、帧族与验收标准。**不要凭猜测选模块。**
@@ -155,7 +160,7 @@
   - 不编造未确认的设计理念、偏好或结论。
   - 不 push git。
 
-全量回归基线：94 个测试可执行文件中 91 稳定通过 / 3 已知失败
+全量回归基线：95 个测试可执行文件中 94 稳定通过 / 3 已知失败
               （SmartGroundCanvasPolish / SmartGroundStrictAudit / SmartGroundUiPolish，
                见 docs/ModuleStatus.md 顶部「已知失败」小节，BUG-245）。
               这 3 项是改动前既有的缺陷，看到红灯不代表你搞坏了什么。
@@ -197,7 +202,7 @@ docs/ChangeLog.md、docs/Collaboration.md、Cursor_Workflow.md、docs/BugLog.md�
 
 | 状态 | 方案 | 缺口摘要 |
 |---|---|---|
-| 未落地 | #1 `QuickSortModule` | 无递归层带、pivot 仍是脱离数组的浮空格子、无锁定语义、无 `QS_*` 帧族 |
+| ✅ **已落地** | #1 `QuickSortModule` | **第 39 批完成**（PM 验收通过）：专属 `QS_*` 帧族 12 帧 + 递归层带 + 基准值徽标 + 锁定语义 + 基准归位双向交换。详见 `docs/AnimationAesthetics.md` §11 |
 | 未落地 | #5 `KMPNextModule` + `KMPMatchModule` | 无跨格紫色括线、无长度编码匹配条、失配时已匹配前缀不变灰 |
 | 部分落地 | #3 `HeapAdjustModule` | 有 `HG_INDEX`；缺常驻公式条、缺数组格↔树结点引导线、缺值沿树边迁移 |
 | 部分落地 | #4 `Knapsack01Module` | 有 `KN_CANDIDATE`/`KN_COMPARE`/`KN_DECIDE`；缺转移来源注记列、缺物品进度带 |
@@ -206,21 +211,26 @@ docs/ChangeLog.md、docs/Collaboration.md、Cursor_Workflow.md、docs/BugLog.md�
 
 **推进顺序**：按批次优先级 **31-A → 31-B → 31-C** 执行。**要调整顺序必须先问你。**
 
-#### 5.1.1 当前排期第一项（已定）：`QuickSortModule`
+> **31-A 的进度**：#1 快排 ✅ 已落地 · #2 归并 ✅ 已落地 · #3 堆调整 🟡 **部分落地** → **下一个待办**。
+> #3 落在 31-A 的原因是「排序三剑客共享布局，最容易做出体系感」，且**与刚完成的快排同属排序族**，
+> 刚写进 `docs/AnimationAesthetics.md` §11 的「分治类专属视觉语言」可直接复用（层带 / 徽标 / 锁定语义 / 互换飞行规则）。
+
+#### 5.1.1 当前排期第一项（已定）：`HeapAdjustModule`
 
 > **§4.1 冷启动包的「本次新对话目标」指向本节。** 做完本模块后，把下一项提到本节并同步更新 §5.1 表格的落地状态。
 > 本节是**模块专项信息的唯一载体** —— §4.1 冷启动包不重复这些内容。
 
 | 项 | 内容 |
 |---|---|
-| 模块 | `src/modules/QuickSortModule.{h,cpp}` |
-| 批次 | **31-A**（快排 / 归并 / 堆 三件套的第一个） |
-| 分镜来源 | **`docs/Batch31_Storyboards_Pending.md` §1「快速排序（`QuickSortModule`）」** —— 完整分镜、帧序列表、关键差异说明 |
-| 现状 | 源码中**无任何 `QS_*` 帧标签**；pivot 仍是脱离数组的浮空格子 `ArrayBlock(400, 150)`（`showValue = false`）；无递归层带、无基准值徽标、无锁定语义 |
-| 要落地的新增概念 | ① **递归层带**（数组上方的水平胶囊带，每层一个 `[l..r]`）② **基准值徽标**（紫色，贴在区间左端格上方，取代浮空 pivot 格）③ **锁定语义**（已归位格染绿 + 锁定标记） |
-| 帧族 | `QS_RESET` / `QS_PUSH` / `QS_PIVOT` / `QS_CURSOR` / `QS_CMP_J` / `QS_CMP_I` / `QS_SWAP` / `QS_MEET` / `QS_PIVOT_HOME` / `QS_LOCK` / `QS_POP` / `QS_DONE` |
-| 实现注意 | 新增 `ActionType` 枚举**只允许追加在 `src/engine/AnimFrame.h` 末尾**，不得插入中间 |
-| 验收标准 | ① 新增 `QS_*` 帧族断言全绿（递归层带 / 基准值徽标 / 锁定语义 / pivot 归位）② 两棵构建树重建通过 ③ 全量回归**不低于 91 稳定通过 / 3 已知失败**，且失败项集合与基线完全一致（不得新增**稳定**红灯；`PopupEdgeVerify` 偶发抖动按 §4.1 基线说明处理）④ `docs/AnimationAesthetics.md`（新增视觉概念先入宪法）与 `docs/ChangeLog.md` 已同步 ⑤ **PM 明确说「通过」才算完成** |
+| 模块 | `src/modules/HeapAdjustModule.{h,cpp}` |
+| 批次 | **31-A**（排序三剑套的第三个 —— 快排 ✅ 已落地 / 归并 ✅ 已落地 / **堆调整 = 本项**） |
+| 分镜来源 | **`docs/Batch31_Storyboards_Pending.md` §3「堆调整（`HeapAdjustModule`）」** —— 完整分镜、帧序列表、关键差异说明 |
+| 现状（2026-11-21 复核源码） | 布局 = 数组行 + 堆的树形展开（`m_treeNodes` / `m_treeEdges`）。已有帧族 `HG_RESET` / `HG_INDEX` / `HG_COMPARE(i, partner)` / `HG_SWAP(i, j)` / `HG_DONE`。`HG_INDEX`（结点内写下标）**已落地**。`HG_COMPARE` 已同时给数组格与树结点上色、`appendDescent` 画出祖先路径、`playEdgeTravel` 沿父子边走光束、脚本文本说明「父节点 i/2」「孩子 i*2 与 i*2+1」；`HG_SWAP` 用 `playSwapAnim`（数组）+ `playNodeSwapAnim`（树结点）+ `swapHeapValues` 真实交换两处值 |
+| **仍缺的三项** | ① **常驻公式条**：`左孩子 = 2k　右孩子 = 2k+1　父 = ⌊k/2⌋` 只出现在脚本文本里，画面上**没有常驻**的公式条 ② **数组格 ↔ 树结点的极细引导线**：两者的对应关系仍要靠位置猜 ③ **值沿树边真正迁移**：仍是 `HG_SWAP` 的整体交换 —— **光束走边、值走结点，注意力被分散**（提案要求二者**路径重合**） |
+| 帧族 | 沿用**现有 `HG_*` 前缀**（**不要**用提案的 `HA_*`，会与既有 `ActionType` 冲突）。新增枚举**只允许追加在 `src/engine/AnimFrame.h` 的 `ActionType` 末尾**，不得插入中间 |
+| 提案帧序参考 | `HA_RESET` / `HA_TARGET` / `HA_UP_COMPARE` / `HA_UP_SWAP` / `HA_STOP` / `HA_DOWN_COMPARE` / `HA_DOWN_SWAP` / `HA_DONE` —— 落地时**映射到 `HG_*` 命名** |
+| 实现注意 | ① 新视觉概念（常驻公式条 / 引导线 / 值沿边迁移）**先写进 `docs/AnimationAesthetics.md` 再写代码** —— §11 已为「分治类专属视觉语言」立了宪法，堆调整属**同类**（分治 + 树），**优先复用 §11 的层带 / 徽标 / 锁定语义 / 互换飞行规则**，避免另立一套互相冲突的语义 ② 「值沿树边迁移」必须遵守 §11.4 的两条硬性条款：**飞行期间值只在空中一处** + **飞行字形按视觉中心对齐锚点**（`IModule::playValueArcFlight()` 已按此修正）③ 树结点的值不是 `ArrayBlock`，**飞行落点要用树结点的几何中心**，不是 `centerPos()` |
+| 验收标准 | ① 三项缺口**逐一有可见表达**：公式条常驻可见、数组格与树结点有引导线相连、值沿树边迁移且**光束与值路径重合** ② 两棵构建树重建通过 ③ 全量回归**不低于 93 稳定通过 / 3 已知失败**（基线已随第 39 批升至 95 个测试可执行文件、94 通过 / 3 失败），且失败项集合与基线一致（不得新增**稳定**红灯；`PopupEdgeVerify` 偶发抖动按 §4.1 基线说明处理）④ `docs/AnimationAesthetics.md`（新增视觉概念先入宪法）与 `docs/ChangeLog.md` 已同步 ⑤ **PM 明确说「通过」才算完成** |
 | 前置流程 | 先出动画分镜（含指针、临时视觉结构、标签、颜色/状态语义）交 PM 确认，**确认后才写 C++** |
 
 ### 5.2 暂不排期：坐标系二期三项（**挂起，不在本阶段排期内**）
@@ -247,4 +257,4 @@ docs/ChangeLog.md、docs/Collaboration.md、Cursor_Workflow.md、docs/BugLog.md�
 
 **维护**：本文件随协作方式的演进而更新。新增章节时同步更新 §4.1 冷启动包里的文档清单，否则新对话会读不到新文档。
 
-**最后更新**：2026-11-21（封版收尾第二轮 —— **§4.1 冷启动包通用化**：改为不绑定任何模块的模板，「本次新对话目标」只指向 §5.1.1「当前排期第一项」，模块专项信息（帧族 / 现状 / 验收标准）只保留在 §5.1.1，切换模块时无需修改本包；**§4.1 基线说明补入 `PopupEdgeVerify` 像素断言偶发抖动**（成功率约 2/3，不计入稳定基线，失败时先复跑 2 次再判定，失败项集合 3 或 4 项均属正常）；§4.2 固定问候语注记改为「不含任何占位符、任何模块通用」；§5.1.1 标题改为「当前排期第一项」并加「模块专项信息唯一载体」声明）
+**最后更新**：2026-11-21（第 39 批收尾 —— **§5.1.1 换项**：`QuickSortModule` 已由 PM 验收通过并移出排期，**当前排期第一项改为 `HeapAdjustModule`**（31-A 排序三剑套的第三个）；**§5.1 表格**把 #1 标为 ✅ 已落地、推进顺序处补记 31-A 进度；**§5.1.1** 重写为堆调整的模块专项信息（现状 / 三项缺口 / 沿用 `HG_*` 前缀 / 实现注意 / 验收标准），并提示**优先复用 `docs/AnimationAesthetics.md` §11** 的分治类视觉语言；**§4.1 冷启动包**的进度节点与回归基线同步到第 39 批后状态（95 个测试可执行文件 / 94 稳定通过 / 3 已知失败））

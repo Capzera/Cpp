@@ -827,6 +827,17 @@ void ArrayBlock::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWid
         painter->setPen(Qt::black);
     }
     painter->drawText(QRectF(0.0, 0.0, m_cellW, m_cellH), Qt::AlignCenter, text);
+
+    if (property("qs_locked").toBool()) {
+        const double lx = m_cellW - 13.0;
+        const double ly = 5.0;
+        painter->setPen(QPen(QColor(28, 92, 56), 1.8));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawArc(QRectF(lx - 2.6, ly, 5.2, 5.2), 0, 180 * 16);
+        painter->setBrush(QColor(28, 92, 56));
+        painter->setPen(Qt::NoPen);
+        painter->drawRoundedRect(QRectF(lx - 3.4, ly + 2.6, 6.8, 5.0), 1.2, 1.2);
+    }
 }
 
 FloatingText::FloatingText(const QString& t) : text(t) { setZValue(3); }

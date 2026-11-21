@@ -16,6 +16,44 @@
 > **当前进度**: 63 个唯一可运行模块（63 个下拉条目） | 0 个头文件骨架
 > **核心变化**：① **坐标系右键「抓画面」语义修正** —— 按住右键把鼠标往右移，画面就**跟着往右移**（**手与画面同向**，像抓住一张纸往外拉），而不是画面反向跟随。修复前先用真实 `QMouseEvent` 探针实测三种状态（描点工具右键画面完全不动 / 连线工具右键画面往左），确认问题后把平移增量改为 `QPointF(delta.x(), delta.y())`（**两轴同号且与鼠标同向**），并把右键在**所有**坐标系工具（描点 / 连线 / 函数）下统一为「抓画面」，**右键不再落点**（落点只有左键一途）；坐标系平移实现仍**只此一处**（`ToolController`），中键与右键共用同一份符号约定。② **第 34 批遗留** —— 右键 / 中键平移的**垂直方向修正**为与水平同号（`originScene() + QPointF(-delta.x(), -delta.y())`）；**全项目字符集合规** —— 中文微软雅黑 / 西文 Consolas / 混排字体栈回退，约 92 处裸 `QFont(...)` 清零，新增 `SmartGroundFontCompliance` 测试（33 项断言）守护该规范。
 
+## 2026-11-21 第 39 批封版：快速排序模块 PM 验收通过（收尾封版）
+
+| 项目 | 涉及文件 | 实现要点 |
+|---|---|---|
+| **模块封版 + 排期换项** | `docs/Collaboration.md` · `docs/Batch31_Storyboards_Pending.md` · `docs/ModuleStatus.md` · `docs/ProjectSummary.md` | PM 验收「通过」，快排模块结束。按 §2.1 收尾封版流程执行十步。**排期换项**：§5.1.1「当前排期第一项」由 `QuickSortModule` 换成 **`HeapAdjustModule`**（31-A 排序三剑套的第三个）；§5.1 表格 #1 标 ✅ 已落地；§4.1 冷启动包的进度节点与回归基线同步到 95 个测试可执行文件 / 94 稳定通过 / 3 已知失败。`Batch31_Storyboards_Pending.md` §1 改为 ✅ 已落地（附**实际落地与提案的有意偏差**：`QS_PIVOT_HOME` → `QS_PIVOT_SWAP`（落地为显式 Hoare 双向互换）/ 层带改**栈顶靛 + 父层浅紫**（琥珀是全场唯一焦点额度）/ 层带**宽度正比区间长度** / 徽标落在**基准所在格正上方**），旧分镜折叠为历史留档 |
+| **架构文档补两处契约** | `docs/Architecture.md` | ① 「公共动画辅助函数」新增**值飞行的两条统一约定**（飞行字形按视觉中心对齐锚点 / 值在飞行期间只存在于空中一处）—— 这是 BUG-248 修复后确立的**跨模块**契约，不只是快排的局部做法；② 「常见陷阱」新增 4 条：**持有 scene 图元的裸指针**（`scene.clear()` 销毁后二次释放 → 访问冲突，用 `QPointer`）/ **自绘图元用 `QGraphicsTextItem` 子项**（被 `resolveVisualCollisions()` 计入障碍物集，挤开指针标签）/ **飞行值与格子终值同时显示** / **飞行字形按包围盒左上角定位** |
+| **提交建议** | — | 本批改动建议一次提交（`feat` + `fix` + `docs` 合一），提交信息：`feat(qsort): 快速排序动画深化 —— 递归层带 / 基准徽标 / 锁定语义 + 归位交换错位修复`。**不 push**，除非 PM 明确同意 |
+
+## 2026-11-21 第 39 批补记二：基准归位交换的元素错位（PM 截图反馈）
+
+| 项目 | 涉及文件 | 实现要点 |
+|---|---|---|
+| **基准归位时两个元素错位** | `src/modules/IModule.cpp`（`IModule::playValueArcFlight()`）· `src/modules/QuickSortModule.cpp`（`renderFrame()` 的 `QS_PIVOT_SWAP` 分支） | PM 指出「每一轮最终 i、j 重合时，基准值与最终 i、j 重合的两个元素交换时，这两个元素有点错位了」。根因**两处叠加**：① **飞行字形未居中** —— `playValueArcFlight()` 把 `FloatingText` 按**左上角**定位（`setPos(start)`），而字形是**画在 60×40 盒子正中**的 → 飞行中的数字相对锚点**恒定偏移 (+30, +20)**，落地时不在格心；② **值重复显示** —— `QS_PIVOT_SWAP` 先把终值写进目标格**再**发起飞行 → **目标格在整段 460ms 里已显示终值**，空中又飞着一个同值字形 → **两个数字叠在一起**，观感即「错位」。修复：① `playValueArcFlight()` 起飞前量 `boundingRect()` 并**减去半宽 / 半高**，使**字形视觉中心**精确落在锚点（与同文件 `playSwapAnim()` 既有的 `glyphOffset` 约定对齐）；② `QS_PIVOT_SWAP` 改为**先隐藏两格的值再起飞**，飞行结束（`QTimer::singleShot(460)`）再写回终值 —— 值在飞行期间**只存在于空中一处**；`m_animated == false` 走**立即赋值分支**，行为不变 |
+| **回归守护（双向验证）** | `tests/QuickSortVisualTest.cpp` | 新增 2 组断言：「**飞行期间两格都不显示终值**」与「**飞行字形视觉中心 == 其出发格心**（容差 0.5px）」。并**已反向验证两项断言真能抓缺陷**：临时撤掉居中修正 → 断言报 `dx=30.00 dy=20.00`；临时撤掉隐藏修正 → 两项断言双红 |
+| **验证** | `build/` · `build/tests/` | 两棵构建树重建 exit=0。`SmartGroundQuickSortVisual` **65 项断言全绿**。全量回归 **95 个测试可执行文件 93 通过 / 4 失败**（= BUG-245 三项既有失败 + `PopupEdgeVerify` 偶发抖动项 —— 本轮复跑 3 次为 2 过 1 败，确认抖动非回归），**无新增红灯**。另渲染中途帧 / 落地帧 PNG 目视确认：中途两格留空、两值分飞，落地后各归其位不偏移 |
+
+## 2026-11-21 第 39 批补记：基准值徽标宽度自适应（PM 截图反馈）
+
+| 项目 | 涉及文件 | 实现要点 |
+|---|---|---|
+| **pivot 徽标文字被裁切** | `src/modules/QuickSortModule.cpp`（`QuickSortPivotBadge::setText()` / 构造函数 / `boundingRect()`）· `src/modules/QuickSortModule.h`（`m_w` 成员 + `badgeWidth()` 访问器） | PM 截图指出：**pivot 窗格显示不完全** —— 徽标宽度是**写死的 74px**，而文本 `pivot = 6` 实际需要约 81px，两端各裁掉一点。修复：**徽标宽度改为按文字自适应** —— `w = max(74, 文字宽 + 左右各 12px)`，并把宽度计算收敛到 `setText()` 一处（`setText()` 在 `QS_PIVOT` 里**先于** `placeBadge()` 调用，故定位用的宽度始终是最新的）。配套：`placeBadge()` / `moveBadgeTo()` 的**居中定位**由写死的 `kBadgeW / 2.0` 改为 `m_badge->badgeWidth() / 2.0` —— 宽度可变后，写死的半宽会让徽标**偏离所属格心**。`pivot = 6` 实测徽标 105×26，文字完整显示 |
+| **回归守护** | `tests/QuickSortVisualTest.cpp` | 新增断言「**徽标宽度始终容得下它的文字**」—— 对每个 `QS_PIVOT` 帧用 `QFontMetrics::horizontalAdvance()` 量出所需宽度，断言 `徽标宽 >= 文字宽 + 4`。这样**文字再变长也不会重演裁切** |
+| **验证** | `build/` · `build/tests/` | 两棵构建树重建通过（均 exit=0）。`SmartGroundQuickSortVisual` **62 项断言全绿**（新增 2 项）。全量回归：**95 个测试可执行文件 94 通过 / 3 失败**（失败项 = BUG-245 三项既有失败；`PopupEdgeVerify` 本轮**通过**，再次印证其为偶发抖动项），**无新增红灯**。另渲染徽标到 PNG 目视确认：文字完整、左右留白均匀 |
+
+## 2026-11-21 第 39 批：快速排序动画深化 —— 递归层带 / 基准值徽标 / 锁定语义（专属 `QS_*` 帧族）
+
+| 项目 | 涉及文件 | 实现要点 |
+|---|---|---|
+| **新增第 11 节「分治类算法的专属视觉语言」** | `docs/AnimationAesthetics.md`（§1 两处 + 新增第 11 节 11.0–11.6 + 页脚更新时间） | 三个新概念的**视觉宪法**：**递归层带**（完整调用栈语义 · 宽度正比区间长度 · 栈顶靛 / 父层浅紫 · **强制自绘 `QGraphicsObject`**）· **基准值徽标**（**跟随基准值移动** · 只在锁定帧淡出）· **锁定语义**（绿格 + 右上角小锁角标 · 琥珀→绿两段式）· **基准归位双向交换必须显式可见** + **自交换必须跳过** · 帧族隔离 / 一帧一事实 / 批量帧与统计口径 · 追加验收自检清单。**§1 新增「靛 = 当前递归分支」语义**，并新增**「静态标识不计入活跃强调色预算」**条款（只约束运动中的焦点元素；徽标 / 层带胶囊 / 锁角标不计入 3 种额度，但仍须与焦点在色相或明度上明确分离） |
+| **专属 `QS_*` 帧族（12 帧）** | `src/engine/AnimFrame.h` | 枚举**只追加末尾**（既有值一个不动）：`QS_RESET` / `QS_PUSH` / `QS_PIVOT` / `QS_CURSOR` / `QS_CMP_J` / `QS_CMP_I` / `QS_SWAP` / `QS_MEET` / `QS_PIVOT_SWAP` / `QS_LOCK` / `QS_POP` / `QS_DONE`。**核实全仓库无 `ActionType` 数值比较 / 序列化** → 追加安全。附**载荷契约注释**（`u/v/val1/val2/group` 逐帧语义），供实现与测试共用同一份规格 |
+| **模块迁移到专属帧族 + 三个新概念落地** | `src/modules/QuickSortModule.h` / `.cpp` | 从共用 `AR_*` + 借用 `SQ_POINTER_MOVE` 迁到专属 `QS_*`。新增自绘 `QuickSortRibbonCapsule`（层带胶囊）+ `QuickSortPivotBadge`（基准徽标）—— **均不用 `QGraphicsTextItem`**：因其会被 `IModule::resolveVisualCollisions()` 计入障碍物集，**把指针标签横向挤开**（`src/modules/IModule.cpp` 第 695–698 行）。布局按分镜重排：数组 y=300 / 层带 y=124 / 指针行 y=390 / 结论区 y=640；指针杆长 **i=28（内圈）/ j=44（外圈）** 避免标签重叠。徽标**宽度按文字自适应**（`w = max(74, 文字宽 + 左右各 12px)`），随基准值移动到 mid 格正上方，**只在 `QS_LOCK` 淡出**（220ms，与落位脉冲错开 50ms 启动）。`QS_PIVOT_SWAP` 修正旧实现的「值凭空消失」缺陷 —— **基准值飞向 mid 格 + mid 格旧值飞回原格 + 徽标跟随基准值移动**；`l == mid` 自交换**在录制阶段跳过**（渲染分支仍保留供跳转） |
+| **锁定角标** | `src/render/GraphElements.cpp`（`ArrayBlock::paint()`） | 格内**右上角小锁形角标**，由 `qs_locked` 属性驱动 —— 角标紧凑、不占额外垂直空间、不与指针标签争位置 |
+| **批量帧 + 统计口径** | `src/modules/QuickSortModule.cpp`（`quickSort()` / `renderFrame()`） | 连续跳过 **≥3 格**合并为批量帧（每格 ~200ms，上限 900ms），**停下的那一格单独成帧**（教学重点）。**比较次数按实际比较格数累加**（批量帧 `+= N`），**循环退出的那一格也计 1** —— 排除它会让统计系统性偏小 |
+| **结论文本带统计** | 同上（`QS_DONE`） | `排序完成 · 共比较 X 次 · 交换 Y 次`。用 `createStatusText` / `setStatusText`（**不**受脚本文字全局开关影响），否则在无 `MainWindow` 场景下文本恒为空 |
+| **测试** | `tests/QuickSortVisualTest.cpp`（新增 60 项断言）· `tests/CMakeLists.txt` | 覆盖：帧族专属（不复用 `AR_*` / `SQ_*`）· 排序结果正确 · **比较 / 交换次数与独立参考实现逐例相符**（7 组输入，含全等 / 已排序 / 逆序 / 重复）· 逐帧比较次数累加 = 总数 · **自交换跳过** · `QS_PIVOT_SWAP` 载荷与落位语义（mid 装基准值 / 原位装旧值）· 层带为完整栈（深度 ≥2 / `QS_POP` 收缩）· 胶囊宽度正比区间长度 · **栈顶渲染靛且绝非琥珀**（像素级取样）· 徽标跟随基准值 · **徽标只在 `QS_LOCK` 淡出** · 锁角标 + 绿格 · mid 格**琥珀→绿两段** · 收尾全清（层带 / 徽标 / 双指针 / 全绿）· 结论文本含统计 · 批量帧压缩帧数 · 重放幂等 · `QS_RESET` 复原 |
+| **修复 `AnimStress` 崩溃** | `src/modules/QuickSortModule.h` / `.cpp` | `AnimStress` 每 3 帧 `scene.clear()` + 重建布局 → 场景销毁胶囊与徽标，模块仍持**裸指针** → `clearRibbon()` 二次释放 → **访问冲突（0xC0000005）**。改用 `QPointer` 持有胶囊与徽标，场景销毁即自动置空，**双重释放消除**。这是本轮引入后**立即被回归抓出**的缺陷，已修复并复跑通过 |
+| **验证** | `build/` · `build/tests/` | 两棵构建树重建通过（`cmake --build build` / `cmake --build build/tests`，**均 exit=0**）。全量回归：**95 个测试可执行文件 92 通过 / 4 失败**（新增 `SmartGroundQuickSortVisual`）。失败项集合 = `CanvasPolish` / `PopupEdgeVerify` / `StrictAudit` / `UiPolish`，与**改动前基线完全一致**，**无新增稳定红灯**。`PopupEdgeVerify` 已用 `git stash` 还原纯净基线复跑，**失败输出逐行相同** → 确认既有 |
+
 ## 2026-11-21 第 38 批：坐标系封版收尾 —— PNG 清理 + BUG 开号 + 坐标系二期挂起
 
 | 项目 | 涉及文件 | 实现要点 |

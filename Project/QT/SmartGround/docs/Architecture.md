@@ -40,6 +40,11 @@ IModule 同时预置了一批面向未来的空实现钩子，供新模块选择
 
 IModule 提供 playSwapAnim、playShiftAnim、playExtractAnim、playPointerMove、playScaleAnim、playPointersSync 和 playValueFlight。playValueFlight 保留源图元状态，将数值沿弧线飞入目标数组格，可用于图节点入队和 DP 候选状态。
 
+**值飞行的两条统一约定**（BUG-248 修复后确立，所有值飞行一律遵守）：
+
+- **飞行字形按视觉中心对齐锚点** —— `playValueArcFlight()` 起飞前量出字形的 `boundingRect()` 并把位置**减去半宽 / 半高**，使字形的**视觉中心**精确落在锚点（格心）上。`FloatingText` 的字形是画在固定尺寸盒子（60×40）正中的，若按盒子左上角定位，飞行数字会**恒定偏移 (+30, +20)**，落地时不在格心。
+- **值在飞行期间只存在于空中一处** —— 起飞前把**参与互换的格子**的 `showValue` 置 false，飞行结束后再写回终值。否则目标格会**提前显示终值**，与空中的同值字形**叠在一起**，观感即「错位」。
+
 IModule 另提供绘制类辅助：drawLabel、drawCaption（统一字体与配色）、applyNodeHighlight、clearNodeHighlights（统一高亮复位）、attachEdge、detachAllEdges（统一边注册与解绑，防止画布撕裂）。
 
 新模块优先调用已有辅助函数；发现新的重复视觉效果时先抽取公共接口，再由模块调用。
@@ -218,6 +223,10 @@ void XxxModule::renderFrame(const AnimFrame& step) {
 | **scene 指针管理** | 图元添加到 scene 后由 scene 负责内存管理，**不要手动 delete** |
 | **`boundingRect()` 越界裁剪** | 在方块上方 / 下方画文字时，包围盒必须向 y 轴负 / 正方向延展，否则文字被削掉 |
 | **绘制超出包围盒** | Qt 的脏区失效会漏掉那些像素，指针移动后留下**永久残影** |
+| **持有 scene 图元的裸指针** | `scene.clear()`（撤销 / 重播 / `AnimStress`）会**销毁**图元，模块里的裸指针随即悬垂，再 `delete` 即**二次释放 → 访问冲突**。模块自建的图元一律用 **`QPointer`** 持有，释放前判空 |
+| **自绘图元用 `QGraphicsTextItem` 子项** | `IModule::resolveVisualCollisions()` 会把文本项计入**障碍物集**，从而把指针标签横向挤开。自绘标签应用**自绘 `QGraphicsObject`**（`QPainter` 直绘），不要挂 `QGraphicsTextItem` |
+| **飞行值与格子终值同时显示** | 同一个数字出现在两处（格内 + 空中），观感即「错位」。起飞前先 `showValue = false`，落地后再写回 |
+| **飞行字形按包围盒左上角定位** | `FloatingText` 字形画在固定盒子正中，按左上角定位会**恒定偏移半宽 / 半高**。必须减去半宽 / 半高，使**视觉中心**落在锚点 |
 
 ### 调试技巧
 

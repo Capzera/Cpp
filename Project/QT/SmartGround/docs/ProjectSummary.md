@@ -2,6 +2,62 @@
 
 **更新时间：2026-11-21**
 
+## 第 39 批封版：快速排序模块 PM 验收通过（2026-11-21，已完成）
+
+PM 验收「**通过**」，本模块**结束**。按 `docs/Collaboration.md` §2.1 完成收尾封版流程。
+
+### ① 封版清单（本批共 3 轮迭代，全部 PM 验收通过）
+
+| 轮次 | PM 反馈 | 处置 | 对应 BugLog |
+|---|---|---|---|
+| 主批次 | （分镜 v1→v3 三轮审核后批准） | 专属 `QS_*` 帧族 12 帧 + 递归层带 + 基准值徽标 + 锁定语义 + 基准归位双向交换；`AnimationAesthetics.md` §11 立法 | — |
+| 补记一 | 「pivot 窗格显示不完全，宽度应该再宽一些」 | 徽标宽度改为**按文字自适应** `max(74, 文字宽 + 左右各 12px)`；居中定位改用**实际宽度** | BUG-247 |
+| 补记二 | 「基准值和最终 i、j 重合的两个元素交换时，这两个元素有点错位了」 | ① `playValueArcFlight()` 飞行字形**按视觉中心对齐锚点** ② `QS_PIVOT_SWAP` **飞行期间值只在空中一处** | BUG-248 |
+
+### ② 收尾封版流程执行情况（§2.1 十步）
+
+1. ✅ `docs/BugLog.md` —— 开 **BUG-247** / **BUG-248**（ID 连续，历史未重排）
+2. ✅ `docs/ModuleStatus.md` —— 快排行标 ✅ + Batch31 表 #1 落地 + 回归基线更新
+3. ✅ `docs/ChangeLog.md` —— 追加第 39 批 + 两条补记
+4. ✅ `docs/AnimationAesthetics.md` —— **§11「分治类算法的专属视觉语言」新立宪法**（11.0–11.6）+ §11.4 两条硬性条款
+5. ✅ `docs/Architecture.md` —— 「公共动画辅助函数」补**值飞行两条统一约定** + 「常见陷阱」补 4 条（裸指针悬垂 / `QGraphicsTextItem` 障碍物 / 值重复显示 / 飞行字形偏移）
+6. ✅ 两棵构建树重建 + 全量回归
+7. ✅ 本《交接摘要》+《新对话冷启动包》
+8. ⏳ **git 提交** —— 见 §「提交建议」（**不 push**，除非 PM 明确同意）
+9. ✅ 《新对话冷启动包》已生成（见 `docs/Collaboration.md` §4.1）
+10. ✅ 已向 PM 提问「是否开新对话进入下一模块」
+
+### ③ 交接给下一对话的排期变更
+
+- `docs/Collaboration.md` **§5.1.1「当前排期第一项」** 由 `QuickSortModule` 换成 **`HeapAdjustModule`**（31-A 排序三剑套的第三个）。
+- §5.1 表格：#1 快排标 ✅ 已落地；推进顺序处补记 31-A 进度。
+- §4.1 冷启动包：进度节点与回归基线同步到第 39 批后状态。
+- `docs/Batch31_Storyboards_Pending.md`：§1 快排改为 ✅ 已落地（附**实际落地与提案的有意偏差**说明），缺口总览表同步。
+
+> **可复用资产**：§11 的分治类视觉语言（层带 / 徽标 / 锁定语义 / 互换飞行两条硬性条款）**已立法**，堆调整同属分治 + 树，**优先复用**而非另立一套。
+
+## 第 39 批补记二：基准归位交换的元素错位（PM 截图反馈 · 2026-11-21，已完成）
+
+PM 指出「每一轮最终 i、j 重合时，基准值与最终 i、j 重合的两个元素交换时，这两个元素有点错位了」，并确认「把这个问题修复了，快速排序就算是彻底更新完工了」。
+
+- **根因（两处叠加）**：
+  1. **飞行字形未居中** —— `IModule::playValueArcFlight()` 把 `FloatingText` 按**左上角**定位（`setPos(start)`），而字形是**画在 60×40 盒子正中**的（`boundingRect()` 宽高固定，字形其中 `AlignCenter`）→ 飞行数字相对锚点**恒定偏移 (+30, +20)**，落地时不在格心。
+  2. **值重复显示** —— `QS_PIVOT_SWAP` 先把终值写进目标格**再**发起飞行 → 目标格在整段 460ms 里**已显示终值**，空中又飞着一个同值字形 → **两个数字叠在一起**，观感即「错位」。
+- **修复**：① `playValueArcFlight()` 起飞前量 `boundingRect()` 并**减去半宽 / 半高**，使**字形视觉中心**精确落在锚点（与同文件 `playSwapAnim()` 既有的 `glyphOffset` 约定对齐）；② `QS_PIVOT_SWAP` 改为**先隐藏两格的值再起飞**，飞行结束（`QTimer::singleShot(460)`）再写回终值 —— 值在飞行期间**只存在于空中一处**；`m_animated == false`（逐帧回放 / 拖进度条 / 撤销重建）走**立即赋值分支**，行为不变。
+- **回归守护（含反向验证）**：`tests/QuickSortVisualTest.cpp` 新增 2 组断言 —— 「**飞行期间两格都不显示终值**」与「**飞行字形视觉中心 == 其出发格心**（容差 0.5px）」。**已反向验证两项断言真能抓缺陷**：临时撤掉居中修正 → 报 `dx=30.00 dy=20.00`；临时撤掉隐藏修正 → 双红。
+- **验证**：`build/` 与 `build/tests/` 两棵构建树重建均 exit=0；`SmartGroundQuickSortVisual` **65 项断言全绿**；全量回归 **95 个测试可执行文件 93 通过 / 4 失败**（= BUG-245 三项既有失败 + `PopupEdgeVerify` 偶发抖动项，**本轮复跑 3 次为 2 过 1 败**，确认抖动非回归），**无新增红灯**。另渲染中途帧 / 落地帧 PNG 目视确认：中途两格留空、两值分飞；落地后各归其位不偏移。
+- **文档同步**：`docs/AnimationAesthetics.md` §11.4 新增两条硬性条款（「**值在飞行期间只存在于空中**」「**飞行字形必须按视觉中心对齐锚点**」）与 §11.6 两项自检项；`docs/BugLog.md` 开 **BUG-248**；`docs/ChangeLog.md` / `docs/ModuleStatus.md` / `docs/ProjectSummary.md` 同步。
+
+## 第 39 批补记：pivot 徽标宽度自适应（PM 截图反馈 · 2026-11-21，已完成）
+
+PM 验收截图指出「**pivot 窗格显示不完全**」，其余部分满意（「整体就完美了」）。
+
+- **根因**：`QuickSortPivotBadge` 的宽度是**写死的 74px**，而 `pivot = 6` 这类文本实际需要约 81px → **两端各被裁掉一点**。
+- **修复**：① 徽标宽度改为**按文字自适应** `w = max(74, 文字宽 + 左右各 12px)`，宽度计算**收敛到 `setText()` 一处**（`QS_PIVOT` 里 `setText()` **先于** `placeBadge()`，故定位用的宽度始终是最新的）；② `placeBadge()` / `moveBadgeTo()` 的**居中定位**由写死的 `kBadgeW / 2.0` 改为 `m_badge->badgeWidth() / 2.0` —— 宽度可变后写死半宽会让徽标**偏离所属格心**；③ `pivot = 6` 实测徽标 **105×26**，PNG 目视确认文字完整、左右留白均匀。
+- **回归守护**：新增断言「**徽标宽度始终容得下它的文字**」（逐个 `QS_PIVOT` 帧用 `QFontMetrics::horizontalAdvance()` 量宽比对）→ 文本再变长也不会重演裁切。
+- **验证**：`build/` 与 `build/tests/` 两棵构建树重建均 exit=0；`SmartGroundQuickSortVisual` **62 项断言全绿**；全量回归 **95 个测试可执行文件 94 通过 / 3 失败**（= BUG-245 三项既有失败，`PopupEdgeVerify` 本轮**通过**，再次印证其为偶发抖动项），**无新增红灯**。
+- **文档同步**：`docs/AnimationAesthetics.md` §11.2 补「徽标宽度自适应 + 宽度可变则定位跟着变」规则与 §11.6 自检项；`docs/BugLog.md` 开 **BUG-247**；`docs/ChangeLog.md` 补记批次；`docs/ModuleStatus.md` 回归基线改为 94/3。
+
 ## 第 38 批：坐标系封版收尾 —— PNG 清理 + BUG 开号 + 坐标系二期挂起（2026-11-21，已完成）
 
 PM 对封版验收清单全部接受，并对三件事逐项裁定。**本批只改文档，不改任何业务代码。**
@@ -386,7 +442,7 @@ PM 复查 `TrieModule` / `IntervalSchedModule` / `EulerModule` / `BipartiteModul
 
 | 序 | 模块 | 旧方案的核心缺口 |
 |---|---|---|
-| 1 | `QuickSortModule` | 无可视递归栈（depth 只在脚本文本）；pivot 是脱离数组的浮空格子 |
+| 1 | `QuickSortModule` | ~~无可视递归栈（depth 只在脚本文本）；pivot 是脱离数组的浮空格子~~ **→ 已落地（第 39 批）**：递归层带 + 基准值徽标 + 锁定语义 + 专属 `QS_*` 帧族 |
 | 2 | `MergeSortModule` | **与快排共用同一套帧类型**，两算法视觉上无法区分 |
 | 3 | `HeapAdjustModule` | 上下标与 `2k / 2k+1` 公式只在脚本文本；光束与值迁移路径不重合 |
 | 4 | `Knapsack01Module` | 两个候选被拆成两帧先后覆盖，看不到并排比较 |
@@ -954,7 +1010,7 @@ SmartGround 是面向 CSP-J/S 算法教学的 Qt6 Widgets 桌面程序，使用 
 
 ### 已注册模块
 
-- 排序：BubbleSortModule、SelectionSortModule、InsertionSortModule、ShellSortModule（希尔排序）、QuickSortModule、MergeSortModule（归并排序：真实「裂开—归并」重构，二分分裂时数组插缝、合并完成时格子拼接回整段，未排序段与已排序段分色）、CountingSortModule（计数排序）、BucketSortModule（桶排序）、RadixSortModule（基数排序）
+- 排序：BubbleSortModule、SelectionSortModule、InsertionSortModule、ShellSortModule（希尔排序）、QuickSortModule（快速排序：专属 `QS_*` 帧族 12 帧 · **递归层带**完整显示调用栈且胶囊宽度正比区间长度 · **基准值徽标**跟随 pivot 值移动并在锁定时淡出、**宽度按文字自适应** · **锁定语义**绿格 + 右上角小锁角标 · 基准归位双向交换显式可见）、MergeSortModule（归并排序：真实「裂开—归并」重构，二分分裂时数组插缝、合并完成时格子拼接回整段，未排序段与已排序段分色）、CountingSortModule（计数排序）、BucketSortModule（桶排序）、RadixSortModule（基数排序）
 - 数据结构：StackModule、QueueModule、CircularQueueModule（循环队列）、MonotonicStackModule、PrefixSumModule、DifferenceModule、HeapBasicsModule、HeapAdjustModule（up/down）、HeapSortModule、FenwickTreeModule（树状数组 BIT）、HashTableModule（哈希表 开放寻址）
 - 搜索：BinarySearchClosedModule、BinarySearchHalfOpenModule
 - 图论：DSUPathCompressionModule（并查集：统一模块，`pa[i]=i` / `sz[i]=1` 初始化，`merge(u,v)` 按大小合并 + 路径压缩，右侧 `pa[]` / `sz[]` 两行实时同步）、TarjanModule、TarjanCutVertexBridgeModule、TopologicalSortModule（拓扑排序：删边打 ✕ 徽标 + `-1` 入度递减、入度表与图结点同序对齐、成环染红）、DijkstraNaiveModule（朴素 Dijkstra：右侧「候选尺」按 `dist` 升序显式展示「为什么选它」，松弛失败用红线划掉）、DijkstraHeapModule（堆优化）、ForwardStarModule（链式前向星）、KruskalModule（Kruskal：`find` 逐跳上溯 + 路径压缩可视化，成环边染朱红并画出红色闭环）、PrimModule（Prim 最小生成树）、BFSModule、DfsModule（DFS 深度优先搜索）、BipartiteModule（二分图判定）、EulerModule（欧拉路径）、HungarianModule（二分图匹配）

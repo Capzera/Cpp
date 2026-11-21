@@ -1813,7 +1813,10 @@ void IModule::playValueArcFlight(QPointF start, QPointF end, int value, QColor c
     QPointer<FloatingText> text = new FloatingText(QString::number(value));
     text->setFontSize(15);
     text->setTextColor(color);
-    text->setPos(start);
+    const QRectF tb = text->boundingRect();
+    const qreal offX = tb.width() / 2.0;
+    const qreal offY = tb.height() / 2.0;
+    text->setPos(start.x() - offX, start.y() - offY);
     m_scene->addItem(text.data());
     m_transientItems.push_back(text.data());
     QVariantAnimation* anim = new QVariantAnimation(text.data());
@@ -1821,12 +1824,12 @@ void IModule::playValueArcFlight(QPointF start, QPointF end, int value, QColor c
     anim->setStartValue(0.0);
     anim->setEndValue(1.0);
     anim->setEasingCurve(QEasingCurve::InOutCubic);
-    QObject::connect(anim, &QVariantAnimation::valueChanged, [text, start, end](const QVariant& value) {
+    QObject::connect(anim, &QVariantAnimation::valueChanged, [text, start, end, offX, offY](const QVariant& value) {
         if (!text) return;
         const qreal t = value.toReal();
         const qreal arc = std::sin(t * M_PI) * 46.0;
-        text->setPos(start.x() + (end.x() - start.x()) * t,
-                     start.y() + (end.y() - start.y()) * t - arc);
+        text->setPos(start.x() + (end.x() - start.x()) * t - offX,
+                     start.y() + (end.y() - start.y()) * t - arc - offY);
     });
     QObject::connect(anim, &QVariantAnimation::finished, [this, text]() {
         if (!text) return;
@@ -1834,7 +1837,6 @@ void IModule::playValueArcFlight(QPointF start, QPointF end, int value, QColor c
     });
     anim->start(QAbstractAnimation::DeleteWhenStopped);
 }
-
 void IModule::playCellSweep(const std::vector<ArrayBlock*>& cells, QColor color, int stagger, int duration) {
     if (!m_animated) return;
     int index = 0;

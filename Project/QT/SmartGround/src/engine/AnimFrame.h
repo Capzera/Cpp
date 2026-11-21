@@ -356,8 +356,35 @@ enum class ActionType {
     KR_FIND_STEP,
     KR_FIND_ROOT,
     KR_CYCLE,
-    HG_INDEX
+    HG_INDEX,
+    QS_RESET,
+    QS_PUSH,
+    QS_PIVOT,
+    QS_CURSOR,
+    QS_CMP_J,
+    QS_CMP_I,
+    QS_SWAP,
+    QS_MEET,
+    QS_PIVOT_SWAP,
+    QS_LOCK,
+    QS_POP,
+    QS_DONE
 };
+
+// QS_* 帧族载荷契约（快速排序专属帧族，见 docs/AnimationAesthetics.md §11）
+// u/v  = 数组下标（0 基）；val1/val2 = 帧内语义值；group = 批量帧的推进格序列
+// QS_RESET        u=-1 初始化 / u=-2 收尾；无其它载荷
+// QS_PUSH         u=l, v=r 压栈区间；val1=递归深度
+// QS_PIVOT        u=l 基准所在格；val1=pivot 值
+// QS_CURSOR       u=0 指 i / u=1 指 j；v=目标下标
+// QS_CMP_J        u=j 所在格；val1=该格的值；val2=本次比较计入的比较次数（单格=1，批量=N）
+// QS_CMP_I        u=i 所在格；val1=该格的值；val2=本次比较计入的比较次数（同上）
+// QS_SWAP         u=i, v=j 待互换两格；val1=a[i], val2=a[j]
+// QS_MEET         u=相遇下标
+// QS_PIVOT_SWAP   u=mid（基准落位格），v=原基准格 l；val1=pivot 值；val2=mid 格旧值
+// QS_LOCK         u=被锁定的格；val1=该格最终值；val2=1 表示单元素区间（基准就地锁定，无徽标淡出）
+// QS_POP          u=l, v=r 弹出的区间；val1=递归深度
+// QS_DONE         val1=比较总次数, val2=交换总次数
 struct AnimFrame {
     ActionType type;
     int u, v;
