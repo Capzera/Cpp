@@ -16,6 +16,18 @@
 > **当前进度**: 63 个唯一可运行模块（63 个下拉条目） | 0 个头文件骨架
 > **核心变化**：① **坐标系右键「抓画面」语义修正** —— 按住右键把鼠标往右移，画面就**跟着往右移**（**手与画面同向**，像抓住一张纸往外拉），而不是画面反向跟随。修复前先用真实 `QMouseEvent` 探针实测三种状态（描点工具右键画面完全不动 / 连线工具右键画面往左），确认问题后把平移增量改为 `QPointF(delta.x(), delta.y())`（**两轴同号且与鼠标同向**），并把右键在**所有**坐标系工具（描点 / 连线 / 函数）下统一为「抓画面」，**右键不再落点**（落点只有左键一途）；坐标系平移实现仍**只此一处**（`ToolController`），中键与右键共用同一份符号约定。② **第 34 批遗留** —— 右键 / 中键平移的**垂直方向修正**为与水平同号（`originScene() + QPointF(-delta.x(), -delta.y())`）；**全项目字符集合规** —— 中文微软雅黑 / 西文 Consolas / 混排字体栈回退，约 92 处裸 `QFont(...)` 清零，新增 `SmartGroundFontCompliance` 测试（33 项断言）守护该规范。
 
+## 2026-11-21 第 38 批：坐标系封版收尾 —— PNG 清理 + BUG 开号 + 坐标系二期挂起
+
+| 项目 | 涉及文件 | 实现要点 |
+|---|---|---|
+| **根目录调试截图清理** | 仓库根目录 139 个 `*.png`（已删）· `docs/archive/removed_png_manifest.txt`（新增，404 行） | PM 裁定「直接删除」—— 全为开发期可视化调试产物（残影对比 / 裁剪 / 探针 / 各算法阶段截图），非产品文档素材。删除前把**完整清单**写入 manifest（带前缀分组 + 平铺全表）留痕，正文写明「本清单为本地调试截图，未进版本库，2026-11-21 清理」。**零风险核实**：`.gitignore` 的 `/*.png` 已排除全部 → 删除**不产生任何 git diff**；`README.md` **零图片引用** → 无需改路径；`docs/` 下图片未受影响 |
+| **BUG-244 开号** | `docs/BugLog.md` · `docs/ModuleStatus.md`（§十四坐标系未决问题列）· `docs/Collaboration.md`（§5.2） | **笛卡尔坐标系没有撤销栈** —— 描点与连线无法 `Ctrl+Z`，与普通画布行为不一致。根因：坐标系是**自由结构**而非 `IModule` 录制-播放模块，`CartesianEngine` 直接持有容器与 `QPointer` 图元，**无 Command / undo 机制**，`MainWindow::keyPressEvent()` 的 `Ctrl+Z` 路径对坐标系无效。状态「待修」，并列为**坐标系二期增强 · 挂起 · 不排期** |
+| **BUG-245 开号** | `docs/BugLog.md` · `docs/ModuleStatus.md`（顶部「已知失败」小节）· `docs/Collaboration.md`（§5.3） | **3 个既有失败测试长期红灯**：`SmartGroundCanvasPolish`（2 项：`fast stroke has no vertical gaps` / `overlap: crossing does not punch a white hole`）、`SmartGroundStrictAudit`（`TOTAL OVERLAP CONFLICTS = 498`）、`SmartGroundUiPolish`（1 项：`popup viewport is height-capped, not full 25 items`）。**查证**：全文检索三个测试名，历史出现均为修复批次的「验证」说明行，**从未登记为独立 BUG 号** → 新开一个号覆盖三项。**非本轮引入**（`git stash` 撤下坐标系批与字体合规批后同样失败）。状态「待修」 |
+| **坐标系二期三项挂起** | `docs/ModuleStatus.md`（§十四）· `docs/Collaboration.md`（§5.2） | 三项（无撤销栈 / 轴无刻度数字 / 曲线无交点标注）统一标「**二期增强 · 挂起 · 不排期 —— 待 Batch31_Pending 全部落地后再评估**」。§5.2 改名为「暂不排期」，加粗警告「⚠️ 这三项不是下一个模块，与 §5.1 的 Batch31_Pending 排期完全分开」。**明确写明**：坐标系模块按用户验收为「已完工」，三项为二期增强，**不计入其完工判据** |
+| **观察项表逐行闭环** | `docs/BugLog.md`（文末「本轮观察项」小节） | 11 行全部有处置结论：**已消解 6**（#1 §9.14.2 冲突 · #2 PNG 污染 · #4 BUG-238 重复占用 · #5 ModuleStatus 批次标题重复 · #6 三处接手清单不一致 · #11 PopupEdgeVerify 偶发抖动）· **已开号 2**（#3 → BUG-244 · #7 → BUG-245）· **转入下一阶段计划 3**（#8 `tools/clean.sh` Windows 不可用（低优先级）· #9 轴无刻度数字 · #10 曲线无交点标注）。**无悬空行** |
+| **新对话准备** | `docs/Collaboration.md`（§4.1 · §4.2 · §5.1 · §5.1.1） | §4.1 冷启动包**占位符全部填实** → 目标锁定 `QuickSortModule`（Batch31 方案 #1，31-A 第一个），补全 4 条验收标准；补正 3 处文档描述遗漏。§4.2 固定问候语**确认不含任何占位符**，任何模块通用，**无需改写**。§5.1.1 新增「第一个模块（已定）：`QuickSortModule`」专项表 —— 分镜来源明确指向 `docs/Batch31_Storyboards_Pending.md` §1，列出 `QS_*` 帧族、三个新增概念（递归层带 / 基准值徽标 / 锁定语义）、实现注意（枚举只追加末尾）与验收标准 |
+| **验证** | `build/` · `build/tests/` | 本批**只改文档，不改业务代码**。全量回归：**94 个测试可执行文件 91 通过 / 3 失败**（失败项集合 = BUG-245 三项，**不得新增红灯**）；`SmartGround.exe` Release 构建成功；`src/` + `tests/` + `docs/` 全量文件编码扫描 **0 处乱码** |
+
 ## 2026-11-21 第 36 批：坐标系右键「抓画面」语义修正
 
 | 项目 | 涉及文件 | 实现要点 |

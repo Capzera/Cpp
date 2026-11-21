@@ -2,6 +2,8 @@
 
 **更新时间：2026-11-21**
 | ID | 问题 | 状态 | 修复记录 |
+| BUG-245 | **3 个测试可执行文件长期红灯**：`SmartGroundCanvasPolish`（2 项断言失败：快速划线无垂直断裂列、自交笔画核心未打白洞）、`SmartGroundStrictAudit`（`TOTAL OVERLAP CONFLICTS = 498`，跨越 58 个模块的每一动画帧）、`SmartGroundUiPolish`（1 项失败：弹出面板视口未按 25 项限高） | 待修 | **非本轮引入** —— 经 `git stash` 对照验证：把坐标系批与字体合规批的全部改动撤下后，这 3 个测试**同样失败**，确认是改动前既有缺陷。本轮**只标注不修**。全部 BugLog 全文检索确认这三个测试名**从未被登记为独立 BUG 号**（历史出现均为修复批次的「验证」说明行），故在此**新开 BUG-245 一个号覆盖三项**。当前全量回归基线：**94 个测试可执行文件中 91 通过 / 3 失败**（失败项集合 = 本表三项，不得新增红灯）。修复需要单独立批次 |
+| BUG-244 | **笛卡尔坐标系没有撤销栈**：描点与连线无法 `Ctrl+Z` 撤销，与普通画布（`IModule` 的录制-播放 + 重建布局）行为不一致 | 待修 | 坐标系是**自由结构**而非 `IModule` 录制-播放模块 —— `CartesianEngine` 直接持有 `QVector` 容器与 `QPointer` 图元指针，**没有 Command / undo 机制**，因此 `MainWindow::keyPressEvent()` 的 `Ctrl+Z` 路径对坐标系无效。影响：演示时误画了点 / 误连了线只能逐个手删。**已列为坐标系二期增强**（与「轴无刻度数字」「曲线无交点标注」并列），**状态：挂起 · 不排期** —— 待 `docs/Batch31_Storyboards_Pending.md` 的 6 个方案全部落地后再评估是否进入排期。**坐标系模块按用户验收为「已完工」，本项不计入其完工判据**。关联：`docs/ModuleStatus.md` §十四「坐标系」行的未决问题第 1 项、`docs/Collaboration.md` §5.2「暂不排期」表第 1 行 |
 |---|---|---|---|
 | BUG-243 | **坐标系下的鼠标右键「抓画面」语义错误**：用户按住右键把鼠标从左往右移动时，期望「抓住画面往右移动」（手与画面同向），但实现是**画面反向跟随**（鼠标往右 → 画面往左），像在推一张不动的桌子；且上一轮误把右键改成了「描点第二入口」，导致描点工具下右键完全失效 | 已修复 | PM 明确定义：**右键 = 抓住画面拖动，手与画面同向**（等价于普通画图模式第一个指针工具用左键抓住画面拖动）。修复前先用真实 `QMouseEvent` 探针实测了三种状态：`CartPoint` 右键**画面完全不动**（上一轮把右键改成落点、又不落点也不平移）、`CartLine` 右键 `origin` 变化 **-60**（画面往左，**反了**）。修复：① `ToolController::onMouseMove()` 的 `m_cartesianPanning` 分支增量由 `QPointF(-delta.x(), -delta.y())` 改为 **`QPointF(delta.x(), delta.y())`** —— **两轴同号，且与鼠标同向**；`originScene().x` 随鼠标右移而增大，场景内容随之右移，画面便跟着手走。② `ToolController::onMousePress()` 的右键分支改为 `isCartesianTool()` 统一判定（`CartPoint` / `CartLine` / 函数面板生效期均适用），一律进入 `m_cartesianPanning` 抓画面，**右键不再落点**；新增 `ToolController::isCartesianTool()` 辅助判定。③ `ToolController::eventFilter()` 的中键分支保持不变（与右键共用 `m_cartesianPanning`，自动继承修正后的符号）；`CanvasView::eventFilter()` 的中键平移分支维持 `!m_cartesianEngine` 条件（仅非坐标系模式生效），**坐标系平移实现仍只此一处、符号约定只有一份**。④ 测试同步：`tests/CartesianRound4Test.cpp` 第 2 组改写为「right-drag grabs the picture (mouse and picture move together)」，四条断言改为**手与画面同向**（鼠标右→画面右、鼠标左→画面左、鼠标下→画面下、鼠标上→画面上）；**新增第 2b 组**断言连线工具与中键同样「抓画面」；**新增第 2c 组**断言描点工具下右键单击**不产生任何点**、左键仍然正常落点；`tests/CartesianRound2Test.cpp` / `CartesianRound3Test.cpp` / `CartesianRound2Shot.cpp` 的平移断言统一改用右键 |
 | BUG-242 | **笛卡尔坐标系右键平移的垂直方向与水平方向相反**：左右拖动方向正确（往左拖画面往右、往右拖画面往左），但上下拖动方向反了 —— 鼠标往下拖画面却往下走 | 已修复 | 根因在平移原点的增量符号：`ToolController::onMouseMove()` 与 `CanvasView::eventFilter()` 的中键平移分支都用 `originScene() + QPointF(-delta.x(), delta.y())` —— 水平用负号（画面反向跟随），垂直却用正号，导致两个轴的「抓取方向」不一致。修复：两处统一改为 `originScene() + QPointF(-delta.x(), -delta.y())`，**两个轴同号**，语义即「画面始终反向跟随鼠标」：鼠标往下拖 → `originY` 增大 → 画面向上；鼠标往上拖 → 画面向下。同步更新 `tests/CartesianRound4Test.cpp` 的四条方向断言（原来断言「鼠标往下 → 画面往下」，现改为「鼠标往下 → 画面往上」，水平两条不变） |
@@ -793,21 +795,24 @@ $env:QT_QPA_PLATFORM = "offscreen"
 
 ---
 
-## 本轮观察项（2026-11-21 坐标系模块封版）
-
-> 以下问题在本轮封版盘点中被发现，但**尚未开 BUG 号**、**尚未修复**。
-> 按「不重排历史、不擅自开号」的原则，先记录在此，等 PM 决定是否开号与排期。
+> 以下问题在本轮封版盘点中被发现。PM 已于 2026-11-21 逐项裁定处置，
+> **每一行都已闭环**（已消解 / 已开号 / 转入下一阶段计划），不再悬空。
 > **这些都不是本轮改动引入的**（本轮未改动任何业务代码）。
 
-| # | 现象 | 位置 | 影响 | 建议 | BUG 号 |
+| # | 现象 | 位置 | 影响 | 处置 | BUG 号 / 去向 |
 |---|---|---|---|---|---|
-| 1 | **`AnimationAesthetics.md` 的 §9.14.2 与 §9.15.1 符号约定冲突**：9.14.2 写「画面始终反向跟随鼠标，正确写法是 `QPointF(-delta.x(), -delta.y())`」，9.15.1 写「手与画面同向，`QPointF(delta.x(), delta.y())`」。前者是第 34 批的过时结论，已被第 36 批 BUG-243 取代 | `docs/AnimationAesthetics.md` §9.14.2 | **文档缺陷**：后来者可能照 §9.14.2 实现出反向平移 | ✅ **本轮已修** —— §9.14.2 整节改为指向 §9.15.1，删除过时写法；页脚同步更新到第 36 批 | 已修（不开号） |
-| 2 | **根目录堆积 146 张调试截图**（`app_*.png` / `v_*.png` / `vis_*.png` / `hf_*.png` / `ghost_*.png` / `sb_*.png` 等） | 仓库根目录 | 仓库体积膨胀；截图散落无人索引；部分已被 git 跟踪 | 移到 `docs/screenshots/` 并在 README 建「截图索引」。**执行前需 PM 确认清单**（含 README 引用检查与 .gitignore 检查结果） | **待开 BUG** |
-| 3 | **坐标系无撤销栈**：描点与连线无法 Ctrl+Z，与普通画布的撤销行为不一致 | `src/render/CartesianElements.*`（`CartesianEngine` 无 Command / undo 机制） | 演示时误画了点 / 误连了线只能逐个手删 | 列为**坐标系二期增强**，与「轴刻度数字」「曲线交点标注」并列为三项待办。**不计入本轮完工判据** | **待开 BUG** |
-| 4 | **`BugLog.md` 中 BUG-238 被两个不同缺陷重复占用**（一为 `PointerBlock` 用 `Qt::UniqueConnection` 连接 lambda 导致进程崩溃；一为坐标系三处接口对齐问题） | `docs/BugLog.md` | ID 唯一性受损，检索会漏 | 按「不重排历史」原则**保留原样**，仅在两行各加「（重复登记，见首次出现）」注释 | ✅ **本轮已标注** |
-| 5 | **`ModuleStatus.md` 第 25 批与第 28 批标题重复**（同一批内容出现两次） | 原 `docs/ModuleStatus.md` 批次日志段 | 阅读冗余 | 同上，**保留原样**，仅标注 | ✅ **本轮已标注**（见 ChangeLog.md） |
-| 6 | **`docs/todo.md` / `.cursorrules` §0 / `docs/DevGuide.md` 三处接手清单不一致** | 三处各自维护 | 新对话可能读漏关键文档 | `todo.md` 已归档至 `docs/archive/todo.md`；`DevGuide.md` 已并入 `Architecture.md`；接手清单统一到 `.cursorrules` §0 与 `docs/Collaboration.md` §4.1 | ✅ **本轮已消解** |
-| 7 | **3 个测试长期失败**：`CanvasPolish` / `StrictAudit` / `UiPolish` | `tests/` | 全量回归基线 **91/94** | 经 `git stash` 对照确认为**改动前既有**。本轮**只标注不修**，详见 `docs/ModuleStatus.md` 顶部「已知失败」小节。（原记为 4 项，含 `PopupEdgeVerify`；2026-11-21 复跑三次均通过，属**像素断言的偶发抖动**，已移除。） | **待开 BUG** |
-| 8 | **`tools/clean.sh` 是 shell 脚本，但项目主要在 Windows 上开发** | `tools/clean.sh` | 清理脚本在 Windows 下不可直接用 | **低优先级，本轮不动** | 暂不开号 |
+| 1 | **`AnimationAesthetics.md` 的 §9.14.2 与 §9.15.1 符号约定冲突**：9.14.2 写「画面始终反向跟随鼠标，正确写法是 `QPointF(-delta.x(), -delta.y())`」，9.15.1 写「手与画面同向，`QPointF(delta.x(), delta.y())`」。前者是第 34 批的过时结论，已被第 36 批 BUG-243 取代 | `docs/AnimationAesthetics.md` §9.14.2 | **文档缺陷**：后来者可能照 §9.14.2 实现出反向平移 | ✅ **已消解（2026-11-21）** —— §9.14.2 整节改为指向 §9.15.1，删除过时写法；页脚同步更新到第 36 批并列出本次修正的条款号 | **已消解（不开号）** |
+| 2 | **根目录堆积 139 张调试截图**（`app_*.png` / `v_*.png` / `vis_*.png` / `hf_*.png` / `ghost_*.png` / `sb_*.png` / `probe_strategy_*.png` 等） | 仓库根目录 | 仓库体积膨胀；截图散落无人索引 | ✅ **已消解（2026-11-21 清理）** —— PM 裁定「直接删除」（不进版本库、不构成产品文档素材）。删除前已将完整清单写入 `docs/archive/removed_png_manifest.txt`（带前缀分组）留痕。`.gitignore` 的 `/*.png` 规则已将其排除在版本库外，**删除不产生任何 git diff**；`README.md` 零图片引用，故无需改任何路径；`docs/` 下图片未受影响。**行保留不删，作为处置痕迹** | **已消解（见 `docs/archive/removed_png_manifest.txt`）** |
+| 3 | **坐标系无撤销栈**：描点与连线无法 Ctrl+Z，与普通画布的撤销行为不一致 | `src/render/CartesianElements.*`（`CartesianEngine` 无 Command / undo 机制） | 演示时误画了点 / 误连了线只能逐个手删 | **已开号** —— 独立登记为 **BUG-244（待修）**，并列入坐标系二期增强，与「轴刻度数字」「曲线交点标注」并列。**状态：挂起 · 不排期** —— 待 Batch31_Pending 的 6 个方案全部落地后再评估。**不计入坐标系模块的完工判据** | **BUG-244** |
+| 4 | **`BugLog.md` 中 BUG-238 被两个不同缺陷重复占用**（一为 `PointerBlock` 用 `Qt::UniqueConnection` 连接 lambda 导致进程崩溃；一为坐标系三处接口对齐问题） | `docs/BugLog.md` | ID 唯一性受损，检索会漏 | ✅ **已消解（2026-11-21）** —— 按「不重排历史」原则**保留原样**，仅在两行各加「（重复登记，见首次出现）」注释，保留行不删 | **已消解（不重排历史）** |
+| 5 | **`ModuleStatus.md` 第 25 批与第 28 批标题重复**（同一批内容出现两次） | 原 `docs/ModuleStatus.md` 批次日志段（现 `docs/ChangeLog.md`） | 阅读冗余 | ✅ **已消解（2026-11-21）** —— 同上，**保留原样**，仅标注；批次日志段已整体移入 `docs/ChangeLog.md` | **已消解（见 ChangeLog.md）** |
+| 6 | **`docs/todo.md` / `.cursorrules` §0 / `docs/DevGuide.md` 三处接手清单不一致** | 三处各自维护 | 新对话可能读漏关键文档 | ✅ **已消解（2026-11-21）** —— `todo.md` 已归档至 `docs/archive/todo.md`；`DevGuide.md` 已并入 `Architecture.md`；接手清单统一到 `.cursorrules` §0 与 `docs/Collaboration.md` §4.1 | **已消解** |
+| 7 | **3 个测试长期失败**：`SmartGroundCanvasPolish` / `SmartGroundStrictAudit` / `SmartGroundUiPolish` | `tests/` | 全量回归基线 **91/94** | **已开号** —— 全文检索确认三者**从未被登记为独立 BUG 号**，故新开 **BUG-245（待修）一个号覆盖三项**。**非本轮引入**（`git stash` 对照确认：撤下坐标系批与字体合规批后同样失败）。**本轮只标注不修** | **BUG-245** |
+| 8 | **`tools/clean.sh` 是 shell 脚本，但项目主要在 Windows 上开发** | `tools/clean.sh` | 清理脚本在 Windows 下不可直接用 | **低优先级，转入下一阶段** —— 本轮不动；若 PM 日后在 Windows 上需要清理能力，可改写为 `tools/clean.ps1` 或加 npm/CMake 目标 | **暂不开号（低优先级）** |
+| 9 | **坐标系轴无刻度数字**（`CartesianGridItem` 分度尺阶梯存在，但轴上数字密度与样式待定） | `src/render/CartesianElements.*` | GeoGebra 对标缺项 | **转入下一阶段计划** —— 列为坐标系二期增强，**挂起 · 不排期**，待 Batch31_Pending 全部落地后再评估 | **见 `docs/Collaboration.md` §5.2** |
+| 10 | **函数曲线无交点标注**（`CartesianCurveItem`） | `src/render/CartesianElements.*` | GeoGebra 对标缺项 | **转入下一阶段计划** —— 列为坐标系二期增强，**挂起 · 不排期**，待 Batch31_Pending 全部落地后再评估 | **见 `docs/Collaboration.md` §5.2** |
+| 11 | **`PopupEdgeVerify` 存在偶发抖动** | `tests/` | 该测试的像素断言不稳定，可能在无关改动后突然变红，干扰回归基线 | **已消解（2026-11-21）** —— 封版复跑三次均通过，判定为**像素断言的偶发抖动**而非稳定失败，已从 `docs/ModuleStatus.md` 顶部「已知失败」表中移出（保留一行划除备注）。**不稳定性本身仍需后续排查**，暂不开号 | **已消解（不入基线）** |
 
-> **本轮封版没有新开 BUG 号。** 上述第 2、3、7 项若 PM 同意开号，建议编号从 **BUG-244** 起顺延（BUG-243 为当前最大编号）。
+> **本轮封版处置结论**：PM 于 2026-11-21 逐项裁定，**观察项表已全部闭环** ——
+> **已消解 6 项**（#1 #2 #4 #5 #6 #11）· **已开号 2 项**（#3 → BUG-244 · #7 → BUG-245）· **转入下一阶段计划 3 项**（#8 #9 #10）。
+> **无遗留悬空项。** BUG-244 / BUG-245 均为「待修」状态，且 **BUG-244 明确挂起不排期**。

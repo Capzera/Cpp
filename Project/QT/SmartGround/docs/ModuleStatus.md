@@ -17,16 +17,17 @@
 
 > 以下 **3 个**测试**长期失败**，属**改动前既有缺陷**，与坐标系模块与字体合规两批改动**无因果关系**。
 > 经 `git stash` 对照验证：把这批改动全部撤下后同样失败。**本轮只做标注，不修。**
-> 修掉它们需要单独立批次，并配套开 BUG 号。
+> **已开 BUG-245**（一个号覆盖三项，状态「待修」）。
+> 修掉它们需要单独立批次。
 >
 > （原记为 4 项，含 `SmartGroundPopupEdgeVerify`。2026-11-21 封版时复跑三次均通过，判定为**像素断言的偶发抖动**而非稳定失败，已移出本表 —— 但其不稳定本身仍需排查，故保留一行划除备注。）
 
 | 测试可执行文件 | 失败现象 | 批 `git stash` 对照结论 | BugLog 对应号 |
 |---|---|---|---|
-| `SmartGroundCanvasPolish` | 画布细节抛光断言不通过 | 撤下本批改动后**同样失败** | **待开 BUG** |
-| ~~`SmartGroundPopupEdgeVerify`~~ | 弹层卡片右边缘硬垂直线（`no hard vertical line in card right margin`） | 撤下本批改动后**同样失败** | **待开 BUG** |
-| `SmartGroundStrictAudit` | 严格审计计数不为 0 | 撤下本批改动后**同样失败** | **待开 BUG** |
-| `SmartGroundUiPolish` | UI 抛光断言不通过 | 撤下本批改动后**同样失败** | **待开 BUG** |
+| `SmartGroundCanvasPolish` | 2 项断言失败：`fast stroke has no vertical gaps`（快速划线无垂直断裂列）、`overlap: crossing does not punch a white hole`（自交笔画核心未打白洞） | 撤下本批改动后**同样失败** | **BUG-245**（待修） |
+| ~~`SmartGroundPopupEdgeVerify`~~ | 弹层卡片右边缘硬垂直线（`no hard vertical line in card right margin`）—— 2026-11-21 复跑三次均通过，属偶发抖动 | 撤下本批改动后**同样失败** | 不入基线（偶发抖动，待排查） |
+| `SmartGroundStrictAudit` | `TOTAL OVERLAP CONFLICTS = 498`（跨越 58 个模块的每一动画帧） | 撤下本批改动后**同样失败** | **BUG-245**（待修） |
+| `SmartGroundUiPolish` | 1 项失败：`popup viewport is height-capped, not full 25 items`（弹出面板视口未按 25 项限高） | 撤下本批改动后**同样失败** | **BUG-245**（待修） |
 
 **全量回归基线**：`build/tests` 下 **94 个测试可执行文件 → 91 通过 / 3 失败**（即上表三项；`PopupEdgeVerify` 于 2026-11-21 复跑三次均通过，属**像素断言的偶发抖动**，已从上表移除）。
 新对话跑一次全量回归看到这 3 个红灯属于**正常状态**，不代表新改动引入了问题。
@@ -308,10 +309,13 @@ PM 已确认策略转向：**先做深现有模块，不开新篇**。批 30 四
 
 > **坐标系模块按用户验收为「已完工」。** 下列三项为**二期增强**，**不计入本轮完工判据**，见 `docs/Collaboration.md` §5.2。
 
-**坐标系未决问题（二期增强，非本轮范围）**：
+**坐标系未决问题（二期增强 · 挂起 · 不排期）**：
 
-| # | 项 | 位置 | 痛点 |
-|---|---|---|---|
-| 1 | **无撤销栈** | `CartesianEngine` 无 Command / undo 机制 | 描点与连线无法 Ctrl+Z，与普通画布行为不一致 |
-| 2 | **坐标轴无刻度数字** | `CartesianGridItem` | 分度尺阶梯已存在，但轴上刻度数字的密度与样式待定 |
-| 3 | **函数曲线无交点标注** | `CartesianCurveItem` | GeoGebra 对标缺项 |
+> **状态：挂起 · 不排期 —— 待 `docs/Batch31_Storyboards_Pending.md` 的 6 个方案全部落地后再评估。**
+> ⚠️ 这三项**不是下一个模块**，与 Batch31_Pending 的排期完全分开。
+
+| # | 项 | 位置 | 痛点 | 状态 | BUG 号 |
+|---|---|---|---|---|---|
+| 1 | **无撤销栈** | `CartesianEngine` 无 Command / undo 机制 | 描点与连线无法 Ctrl+Z，与普通画布行为不一致 | 二期增强 · **挂起 · 不排期** | **BUG-244**（待修） |
+| 2 | **坐标轴无刻度数字** | `CartesianGridItem` | 分度尺阶梯已存在，但轴上刻度数字的密度与样式待定 | 二期增强 · **挂起 · 不排期** | 暂不开号 |
+| 3 | **函数曲线无交点标注** | `CartesianCurveItem` | GeoGebra 对标缺项 | 二期增强 · **挂起 · 不排期** | 暂不开号 |

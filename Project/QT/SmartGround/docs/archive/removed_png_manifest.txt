@@ -1,0 +1,404 @@
+SmartGround 根目录调试截图清理清单
+
+本清单为本地调试截图，未进版本库，2026-11-21 清理。
+
+说明：
+  - 这些 PNG 全部位于仓库根目录，属于开发期的可视化调试产物
+    （残影对比 ghost_*、裁剪图 *_crop、探针图 probe_strategy_*、
+    各算法阶段性截图等），不是产品文档素材。
+  - .gitignore 的 /*.png 规则已将其全部排除在版本库之外，
+    因此删除它们不影响任何 git 历史，也不产生任何 diff。
+  - README.md 中零图片引用（已核实：无 ![...](...) 形式，
+    亦无任何 .png 提及），故删除无需改动任何引用路径。
+  - docs/ 目录下的任何图片未受本次清理影响。
+
+共 139 张，按文件名前缀分组如下：
+
+## app  （9 张）
+app_brush_eraser.png
+app_brush_highlighter.png
+app_brush_stroke.png
+app_combo_popup.png
+app_matrix_panel.png
+app_more_open.png
+app_pen_settings.png
+app_style_picker.png
+app_window.png
+
+## bfs  （1 张）
+bfs_after.png
+
+## binarysearch  （1 张）
+binarysearch_after.png
+
+## bip  （2 张）
+bip_crop.png
+bip_shot.png
+
+## brush  （3 张）
+brush_final.png
+brush_realtime.png
+brush_smooth.png
+
+## bubble  （1 张）
+bubble_layout.png
+
+## bucket  （1 张）
+bucket_sort.png
+
+## canvas  （2 张）
+canvas_tools.png
+canvas_visual.png
+
+## circular  （1 张）
+circular_queue.png
+
+## combo  （1 张）
+combo_scroll.png
+
+## dijkstra  （2 张）
+dijkstra_after.png
+dijkstra_heap.png
+
+## dsu  （1 张）
+dsu_path.png
+
+## eraser  （1 张）
+eraser_panel.png
+
+## exgcd  （1 张）
+exgcd.png
+
+## fast  （3 张）
+fast_pow.png
+fast_pow_exact.png
+fast_stroke.png
+
+## fenwick  （1 张）
+fenwick.png
+
+## forward  （1 张）
+forward_star.png
+
+## ghost  （4 张）
+ghost_after.png
+ghost_before.png
+ghost_right_after.png
+ghost_settled.png
+
+## group  （1 张）
+group_a_ui.png
+
+## hash  （2 张）
+hash_crop.png
+hash_shot.png
+
+## heap  （2 张）
+heap_adjust.png
+heap_sort.png
+
+## hf  （10 张）
+hf_1_sorted.png
+hf_2_queue.png
+hf_3_merge1.png
+hf_3_merge2.png
+hf_3_merge3.png
+hf_3_merge4.png
+hf_3_merge5.png
+hf_3_merge6.png
+hf_4_final.png
+hf_5_code.png
+
+## huffman  （1 张）
+huffman_tree.png
+
+## hungarian  （1 张）
+hungarian.png
+
+## input  （1 张）
+input_border.png
+
+## kmp  （3 张）
+kmp_match.png
+kmp_match2.png
+kmp_next.png
+
+## knapsack  （2 张）
+knapsack_complete.png
+knapsack_grid.png
+
+## lcs  （1 张）
+lcs.png
+
+## matrix  （4 张）
+matrix_ghost_check.png
+matrix_shape_determinant.png
+matrix_shape_matrix.png
+matrix_shape_table.png
+
+## monotonic  （1 张）
+monotonic_queue.png
+
+## mosaic  （2 张）
+mosaic_over_content.png
+mosaic_result.png
+
+## newmod  （9 张）
+newmod_bipartite.png
+newmod_counting.png
+newmod_dfs.png
+newmod_euler.png
+newmod_gcd.png
+newmod_hashtable.png
+newmod_interval.png
+newmod_prim.png
+newmod_trie.png
+
+## overlap  （1 张）
+overlap_stroke.png
+
+## prim  （2 张）
+prim_crop.png
+prim_shot.png
+
+## probe  （2 张）
+probe_strategy_1.png
+probe_strategy_2.png
+
+## radix  （1 张）
+radix_sort.png
+
+## sb  （4 张）
+sb_array.png
+sb_graph.png
+sb_matrix.png
+sb_tree.png
+
+## seg  （5 张）
+seg_build.png
+seg_build6.png
+seg_query.png
+seg_tag.png
+seg_tag6.png
+
+## shell  （1 张）
+shell_sort.png
+
+## sieve  （1 张）
+sieve.png
+
+## smart  （4 张）
+smart_highlighter_panel.png
+smart_resize.png
+smart_smooth.png
+smart_textbox.png
+
+## string  （1 张）
+string_hash.png
+
+## subtree  （1 张）
+subtree_size.png
+
+## tarjan  （1 张）
+tarjan_cut.png
+
+## textedit  （1 张）
+textedit_regression.png
+
+## toggle  （2 张）
+toggle_off.png
+toggle_on.png
+
+## tool  （5 张）
+tool_suite_canvas.png
+tool_suite_combo.png
+tool_suite_more.png
+tool_suite_pen.png
+tool_suite_table.png
+
+## topo  （1 张）
+topo_after.png
+
+## tree  （1 张）
+tree_diameter.png
+
+## trie  （2 张）
+trie_crop.png
+trie_shot.png
+
+## ui  （4 张）
+ui_slider_autoplay.png
+ui_slider_end.png
+ui_slider_mid.png
+ui_slider_start.png
+
+## v  （12 张）
+v_diameter.png
+v_dijkstra.png
+v_dijkstra_pq.png
+v_exgcd.png
+v_fastpow.png
+v_forwardstar.png
+v_forwardstar_mid.png
+v_hash_k.png
+v_huffman.png
+v_lcs.png
+v_sieve.png
+v_trie_i.png
+
+## vis  （11 张）
+vis_bip_oddcycle.png
+vis_bipartite.png
+vis_dfs.png
+vis_euler.png
+vis_gcd.png
+vis_hash.png
+vis_interval.png
+vis_prim.png
+vis_trie.png
+vis_trie_order.png
+vis_trie_query.png
+
+---
+完整清单（平铺，共 139 项）：
+
+app_brush_eraser.png
+app_brush_highlighter.png
+app_brush_stroke.png
+app_combo_popup.png
+app_matrix_panel.png
+app_more_open.png
+app_pen_settings.png
+app_style_picker.png
+app_window.png
+bfs_after.png
+binarysearch_after.png
+bip_crop.png
+bip_shot.png
+brush_final.png
+brush_realtime.png
+brush_smooth.png
+bubble_layout.png
+bucket_sort.png
+canvas_tools.png
+canvas_visual.png
+circular_queue.png
+combo_scroll.png
+dijkstra_after.png
+dijkstra_heap.png
+dsu_path.png
+eraser_panel.png
+exgcd.png
+fast_pow.png
+fast_pow_exact.png
+fast_stroke.png
+fenwick.png
+forward_star.png
+ghost_after.png
+ghost_before.png
+ghost_right_after.png
+ghost_settled.png
+group_a_ui.png
+hash_crop.png
+hash_shot.png
+heap_adjust.png
+heap_sort.png
+hf_1_sorted.png
+hf_2_queue.png
+hf_3_merge1.png
+hf_3_merge2.png
+hf_3_merge3.png
+hf_3_merge4.png
+hf_3_merge5.png
+hf_3_merge6.png
+hf_4_final.png
+hf_5_code.png
+huffman_tree.png
+hungarian.png
+input_border.png
+kmp_match.png
+kmp_match2.png
+kmp_next.png
+knapsack_complete.png
+knapsack_grid.png
+lcs.png
+matrix_ghost_check.png
+matrix_shape_determinant.png
+matrix_shape_matrix.png
+matrix_shape_table.png
+monotonic_queue.png
+mosaic_over_content.png
+mosaic_result.png
+newmod_bipartite.png
+newmod_counting.png
+newmod_dfs.png
+newmod_euler.png
+newmod_gcd.png
+newmod_hashtable.png
+newmod_interval.png
+newmod_prim.png
+newmod_trie.png
+overlap_stroke.png
+prim_crop.png
+prim_shot.png
+probe_strategy_1.png
+probe_strategy_2.png
+radix_sort.png
+sb_array.png
+sb_graph.png
+sb_matrix.png
+sb_tree.png
+seg_build.png
+seg_build6.png
+seg_query.png
+seg_tag.png
+seg_tag6.png
+shell_sort.png
+sieve.png
+smart_highlighter_panel.png
+smart_resize.png
+smart_smooth.png
+smart_textbox.png
+string_hash.png
+subtree_size.png
+tarjan_cut.png
+textedit_regression.png
+toggle_off.png
+toggle_on.png
+tool_suite_canvas.png
+tool_suite_combo.png
+tool_suite_more.png
+tool_suite_pen.png
+tool_suite_table.png
+topo_after.png
+tree_diameter.png
+trie_crop.png
+trie_shot.png
+ui_slider_autoplay.png
+ui_slider_end.png
+ui_slider_mid.png
+ui_slider_start.png
+v_diameter.png
+v_dijkstra.png
+v_dijkstra_pq.png
+v_exgcd.png
+v_fastpow.png
+v_forwardstar.png
+v_forwardstar_mid.png
+v_hash_k.png
+v_huffman.png
+v_lcs.png
+v_sieve.png
+v_trie_i.png
+vis_bip_oddcycle.png
+vis_bipartite.png
+vis_dfs.png
+vis_euler.png
+vis_gcd.png
+vis_hash.png
+vis_interval.png
+vis_prim.png
+vis_trie.png
+vis_trie_order.png
+vis_trie_query.png
+
