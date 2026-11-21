@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
     shot(&w, "cartesian_round2_info");
     printf("info visible = %d\n", info && info->isVisible() ? 1 : 0);
 
-    printf("--- right drag pans the canvas ---\n");
+    printf("--- right drag grabs the canvas ---\n");
     if (view && engine) {
         const QPointF before = engine->originScene();
         QWidget* viewport = view->viewport();

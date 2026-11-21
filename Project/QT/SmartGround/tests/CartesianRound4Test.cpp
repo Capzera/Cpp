@@ -108,20 +108,21 @@ int main(int argc, char** argv) {
                   .arg(p->x()).arg(p->y()));
     }
 
-    printf("\n=== 2. right-drag pan direction ===\n");
+    printf("\n=== 2. right-drag grabs the picture (mouse and picture move together) ===\n");
     {
         engine->clearObjects();
         engine->addPoint(0.0, 0.0, QString("marker"));
         pump(150);
         CartesianPointItem* m = engine->pointAt(0);
-        const QPoint before = view->mapFromScene(m->pos());
+
+        const QPoint rightBefore = view->mapFromScene(m->pos());
         sendMouse(view->viewport(), QEvent::MouseButtonPress, Qt::RightButton, QPoint(600, 300), Qt::RightButton);
-        sendMouse(view->viewport(), QEvent::MouseMove, Qt::NoButton, QPoint(600, 360), Qt::RightButton);
-        sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::RightButton, QPoint(600, 360), Qt::NoButton);
+        sendMouse(view->viewport(), QEvent::MouseMove, Qt::NoButton, QPoint(660, 300), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::RightButton, QPoint(660, 300), Qt::NoButton);
         pump(150);
-        const QPoint after = view->mapFromScene(m->pos());
-        check(after.y() < before.y(),
-              QString("mouse down 60px moves the picture UP, %1 -> %2").arg(before.y()).arg(after.y()));
+        const QPoint rightAfter = view->mapFromScene(m->pos());
+        check(rightAfter.x() > rightBefore.x(),
+              QString("mouse right 60px drags the picture RIGHT, %1 -> %2").arg(rightBefore.x()).arg(rightAfter.x()));
 
         const QPoint leftBefore = view->mapFromScene(m->pos());
         sendMouse(view->viewport(), QEvent::MouseButtonPress, Qt::RightButton, QPoint(600, 300), Qt::RightButton);
@@ -129,10 +130,80 @@ int main(int argc, char** argv) {
         sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::RightButton, QPoint(540, 300), Qt::NoButton);
         pump(150);
         const QPoint leftAfter = view->mapFromScene(m->pos());
-        check(leftAfter.x() > leftBefore.x(),
-              QString("mouse left 60px moves the picture RIGHT, %1 -> %2").arg(leftBefore.x()).arg(leftAfter.x()));
+        check(leftAfter.x() < leftBefore.x(),
+              QString("mouse left 60px drags the picture LEFT, %1 -> %2").arg(leftBefore.x()).arg(leftAfter.x()));
+
+        const QPoint downBefore = view->mapFromScene(m->pos());
+        sendMouse(view->viewport(), QEvent::MouseButtonPress, Qt::RightButton, QPoint(600, 300), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseMove, Qt::NoButton, QPoint(600, 360), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::RightButton, QPoint(600, 360), Qt::NoButton);
+        pump(150);
+        const QPoint downAfter = view->mapFromScene(m->pos());
+        check(downAfter.y() > downBefore.y(),
+              QString("mouse down 60px drags the picture DOWN, %1 -> %2").arg(downBefore.y()).arg(downAfter.y()));
+
+        const QPoint upBefore = view->mapFromScene(m->pos());
+        sendMouse(view->viewport(), QEvent::MouseButtonPress, Qt::RightButton, QPoint(600, 300), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseMove, Qt::NoButton, QPoint(600, 240), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::RightButton, QPoint(600, 240), Qt::NoButton);
+        pump(150);
+        const QPoint upAfter = view->mapFromScene(m->pos());
+        check(upAfter.y() < upBefore.y(),
+              QString("mouse up 60px drags the picture UP, %1 -> %2").arg(upBefore.y()).arg(upAfter.y()));
     }
 
+    printf("\n=== 2b. the same grab behaviour in the line tool and with the middle button ===\n");
+    {
+        tc->setTool(ToolController::CartLine);
+        pump(150);
+        engine->clearObjects();
+        engine->addPoint(0.0, 0.0, QString("marker"));
+        pump(150);
+        CartesianPointItem* m = engine->pointAt(0);
+        const QPoint before = view->mapFromScene(m->pos());
+        sendMouse(view->viewport(), QEvent::MouseButtonPress, Qt::RightButton, QPoint(600, 300), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseMove, Qt::NoButton, QPoint(660, 300), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::RightButton, QPoint(660, 300), Qt::NoButton);
+        pump(150);
+        const QPoint after = view->mapFromScene(m->pos());
+        check(after.x() > before.x(),
+              QString("the line tool grabs the picture with the right button too, %1 -> %2")
+                  .arg(before.x()).arg(after.x()));
+
+        tc->setTool(ToolController::CartPoint);
+        pump(150);
+        const QPoint midBefore = view->mapFromScene(m->pos());
+        sendMouse(view->viewport(), QEvent::MouseButtonPress, Qt::MiddleButton, QPoint(600, 300), Qt::MiddleButton);
+        sendMouse(view->viewport(), QEvent::MouseMove, Qt::NoButton, QPoint(660, 300), Qt::MiddleButton);
+        sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::MiddleButton, QPoint(660, 300), Qt::NoButton);
+        pump(150);
+        const QPoint midAfter = view->mapFromScene(m->pos());
+        check(midAfter.x() > midBefore.x(),
+              QString("the middle button grabs the picture as well, %1 -> %2")
+                  .arg(midBefore.x()).arg(midAfter.x()));
+    }
+
+    printf("\n=== 2c. the right button never draws a point in the point tool ===\n");
+    {
+        tc->setTool(ToolController::CartPoint);
+        pump(150);
+        engine->clearObjects();
+        pump(150);
+        sendMouse(view->viewport(), QEvent::MouseButtonPress, Qt::RightButton, QPoint(600, 300), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseMove, Qt::NoButton, QPoint(600, 300), Qt::RightButton);
+        sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::RightButton, QPoint(600, 300), Qt::NoButton);
+        pump(200);
+        check(engine->pointCount() == 0,
+              QString("a right click in the point tool creates no point, count=%1").arg(engine->pointCount()));
+
+        const QPoint leftTarget = view->mapFromScene(engine->toScene(1.0, 2.0));
+        sendMouse(view->viewport(), QEvent::MouseButtonPress, Qt::LeftButton, leftTarget, Qt::LeftButton);
+        sendMouse(view->viewport(), QEvent::MouseMove, Qt::NoButton, leftTarget, Qt::LeftButton);
+        sendMouse(view->viewport(), QEvent::MouseButtonRelease, Qt::LeftButton, leftTarget, Qt::NoButton);
+        pump(200);
+        check(engine->pointCount() == 1,
+              QString("the left button still draws a point, count=%1").arg(engine->pointCount()));
+    }
     printf("\n=== 3. segment follows a dragged endpoint (no ghost) ===\n");
     {
         engine->clearObjects();

@@ -168,6 +168,10 @@ bool ToolController::isDrawingTool() const {
     }
 }
 
+bool ToolController::isCartesianTool() const {
+    return m_tool == CartPoint || m_tool == CartLine;
+}
+
 void ToolController::setPenColor(const QColor& c) {
     ToolStyle style = m_styles.value(m_tool);
     if (style.color != c) {
@@ -364,14 +368,32 @@ bool ToolController::eventFilter(QObject* obj, QEvent* event) {
     if (!m_view || obj != m_view->viewport()) return false;
 
     switch (event->type()) {
-    case QEvent::MouseButtonPress:
-        onMousePress(static_cast<QMouseEvent*>(event));
-        return isDrawingTool();    case QEvent::MouseMove:
+    case QEvent::MouseButtonPress: {
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+        if (mouseEvent->button() == Qt::MiddleButton && m_cartesianEngine && m_cartesianEngine->isEnabled()) {
+            m_cartesianPanning = true;
+            m_cartesianPanLast = mouseEvent->position().toPoint();
+            m_view->viewport()->setCursor(Qt::ClosedHandCursor);
+            event->accept();
+            return true;
+        }
+        onMousePress(mouseEvent);
+        return isDrawingTool();
+    }
+    case QEvent::MouseMove:
         onMouseMove(static_cast<QMouseEvent*>(event));
         return isDrawingTool();
-    case QEvent::MouseButtonRelease:
-        onMouseRelease(static_cast<QMouseEvent*>(event));
+    case QEvent::MouseButtonRelease: {
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+        if (mouseEvent->button() == Qt::MiddleButton && m_cartesianPanning) {
+            m_cartesianPanning = false;
+            m_view->viewport()->setCursor(Qt::CrossCursor);
+            event->accept();
+            return true;
+        }
+        onMouseRelease(mouseEvent);
         return isDrawingTool();
+    }
     case QEvent::MouseButtonDblClick: {
         QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
         const QPointF pos = m_view->mapToSceneF(mouseEvent->position());
@@ -430,8 +452,7 @@ void ToolController::onMousePress(QMouseEvent* event) {
     m_modifiers = event->modifiers();
 
     if (event->button() == Qt::RightButton) {
-        if (m_cartesianEngine && m_cartesianEngine->isEnabled() &&
-            (m_tool == CartPoint || m_tool == CartLine)) {
+        if (m_cartesianEngine && m_cartesianEngine->isEnabled() && isCartesianTool()) {
             m_cartesianPanning = true;
             m_cartesianPanLast = event->position().toPoint();
             m_view->viewport()->setCursor(Qt::ClosedHandCursor);
@@ -804,7 +825,7 @@ void ToolController::onMouseMove(QMouseEvent* event) {
         m_cartesianPanLast = current;
         if (m_cartesianEngine && m_view) {
             m_cartesianEngine->setOriginScene(
-                m_cartesianEngine->originScene() - QPointF(delta.x(), delta.y()));
+                m_cartesianEngine->originScene() + QPointF(delta.x(), delta.y()));
             m_view->syncCartesianViewport();
         }
         event->accept();

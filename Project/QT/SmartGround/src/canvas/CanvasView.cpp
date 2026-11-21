@@ -207,7 +207,7 @@ bool CanvasView::eventFilter(QObject* obj, QEvent* event) {
 
     if (event->type() == QEvent::MouseButtonPress) {
         QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
-        if (mouseEvent->button() == Qt::MiddleButton) {
+        if (mouseEvent->button() == Qt::MiddleButton && !m_cartesianEngine) {
             m_panning = true;
             m_panOrigin = mouseEvent->position().toPoint();
             return true;
@@ -218,12 +218,6 @@ bool CanvasView::eventFilter(QObject* obj, QEvent* event) {
         QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
         const QPoint delta = mouseEvent->position().toPoint() - m_panOrigin;
         m_panOrigin = mouseEvent->position().toPoint();
-        if (m_cartesianEngine) {
-            m_cartesianEngine->setOriginScene(
-                m_cartesianEngine->originScene() - QPointF(delta.x(), delta.y()));
-            syncCartesianViewport();
-            return true;
-        }
         horizontalScrollBar()->setValue(horizontalScrollBar()->value() - delta.x());
         verticalScrollBar()->setValue(verticalScrollBar()->value() - delta.y());
         return true;

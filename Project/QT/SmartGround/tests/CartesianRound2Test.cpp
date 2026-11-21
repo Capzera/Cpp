@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
               "the point button caption reads 画点");
     }
 
-    printf("=== issue 5: right drag pans the canvas ===\n");
+    printf("=== issue 5: right drag grabs the canvas ===\n");
     if (engine && view) {
         const QPointF originBefore = engine->originScene();
         QWidget* viewport = view->viewport();
@@ -151,7 +151,7 @@ int main(int argc, char** argv) {
         const QPointF originAfter = engine->originScene();
         check(qAbs(originBefore.x() - originAfter.x()) > 1.0 ||
                   qAbs(originBefore.y() - originAfter.y()) > 1.0,
-              "right dragging moved the coordinate origin");
+              "right dragging grabbed the coordinate origin");
     }
 
     printf("=== issue 6: the coordinate system is not bounded ===\n");

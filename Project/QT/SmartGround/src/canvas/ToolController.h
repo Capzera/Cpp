@@ -67,6 +67,7 @@ public:
     Tool currentTool() const { return m_tool; }
     void setTool(Tool tool);
     bool isDrawingTool() const;
+    bool isCartesianTool() const;
 
     QColor penColor() const { return m_styles.value(m_tool).color; }
     void setPenColor(const QColor& c);

@@ -182,7 +182,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    printf("=== issue 5 (REAL interaction): right dragging pans the canvas ===\n");
+    printf("=== issue 5 (REAL interaction): right dragging grabs the canvas ===\n");
     {
         const QPointF originBefore = engine->originScene();
         QWidget* vp = view->viewport();
@@ -197,7 +197,7 @@ int main(int argc, char** argv) {
                originAfter.x(), originAfter.y());
         check(qAbs(originBefore.x() - originAfter.x()) > 1.0 ||
                   qAbs(originBefore.y() - originAfter.y()) > 1.0,
-              "right dragging moved the coordinate origin");
+              "right dragging grabbed the coordinate origin");
     }
 
     printf("=== issue 2 (REAL interaction): link two points, no equation on the canvas ===\n");
