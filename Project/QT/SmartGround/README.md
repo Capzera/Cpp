@@ -41,16 +41,22 @@
 
 ## 文档导航
 
+- docs/AnimationAesthetics.md：**动画与视觉美学宪法**（颜色语义、运动语义、布局分层、开关语义、状态收尾、坐标系画布语义、字体与字符集规范）
+- docs/Architecture.md：帧录制、播放、撤销、视觉组件架构、坐标系子系统、模块开发七步与常见陷阱
+- docs/Collaboration.md：**协作协议**（模块制开发、交接规则、自动提醒开新对话、新对话冷启动包、固定问候语、后续模块计划）
+- docs/ModuleStatus.md：模块完成情况、验收测试与未决问题
+- docs/ChangeLog.md：批次变更历史
 - docs/ProjectSummary.md：当前项目基线和技术概览
-- docs/ModuleStatus.md：模块完成情况与优先级
 - docs/outlines.md：算法模块教学需求与动画构想
-- docs/Architecture.md：帧录制、播放、撤销和视觉组件架构
-- docs/DevGuide.md：模块开发步骤和常见约束
+- docs/Batch31_Storyboards.md：批 31 动画深化分镜（已落地部分归档）
+- docs/Batch31_Storyboards_Pending.md：批 31 未落地 / 部分落地方案（下一阶段输入）
 - docs/BugLog.md：已修复问题与待跟进风险
 - .cursorrules、AGENTS.md、.cursor/rules/smartground-project.mdc：项目级开发约束
 
 ## 下一步计划
 
-近期优先完成线段树建树骨架，再推进 KMP 匹配、完全背包和更多图论模块。新模块开始编码前，先提交动画分镜供用户确认。
+PM 已确认策略：**先做深现有模块，不开新篇**。笛卡尔坐标系模块已验收通过并封版。
 
-**项目状态更新时间：2026-11-07**
+下一阶段输入是批 31 中**未落地 / 部分落地**的六个方案（快排 / 堆调整 / 背包 / KMP / 拓扑排序 / 埃氏筛），详见 `docs/Batch31_Storyboards_Pending.md`。新模块开始编码前，先提交动画分镜供用户确认。
+
+**项目状态更新时间：2026-11-21**

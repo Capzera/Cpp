@@ -2,6 +2,120 @@
 
 **更新时间：2026-11-21**
 
+## 第 37 批：坐标系模块封版 · 文档体系重构（2026-11-21，已完成）
+
+### ① 文档体系重构（方案 A + 三处微调）
+
+| 动作 | 对象 | 说明 |
+|---|---|---|
+| 新建 | `docs/Collaboration.md` | **协作协议的唯一载体** —— 模块制开发 / 单对话单目标 / 只有用户说「通过」才算完成 / 不编造不假设 / 交接规则 / 自动提醒开新对话 / 新对话冷启动包 / 固定问候语 / 后续模块计划 |
+| 新建 | `docs/ChangeLog.md` | 承接原 `ModuleStatus.md` 的**批次日志**（802 行），与模块清单**彻底分离** |
+| 重构 | `docs/ModuleStatus.md` | 只保留**模块清单**（256 行）+ 顶部「已知失败」小节 + 坐标系「已完工 + 三项二期」+ Batch31 十项落地状态标注 |
+| 补写 | `docs/Architecture.md` | 新增「**坐标系子系统**」章节（职责边界表 / 平移归属 / 无限画布实现位置 / SceneGrid 关闭）+「附录：模块开发七步 + 常见陷阱」（承接已删除的 `DevGuide.md`） |
+| 拆分 | `docs/Batch31_Storyboards.md` | 原文**保留不动**，文首加「落地状态索引」（已落地 4 / 部分落地 4 / 未落地 2） |
+| 新建 | `docs/Batch31_Storyboards_Pending.md` | 承接**部分落地 4 + 未落地 2** 的方案原文与缺口说明，作为下一阶段输入 |
+| 归档 | `docs/archive/todo.md` | 原 `docs/todo.md`，文件头标注「已并入 `.cursorrules` §0，仅作历史参考」 |
+| 删除 | `docs/DevGuide.md` | 内容已并入 `Architecture.md`（重复的「核心架构 / 核心视觉组件」两节丢弃，**其余无丢失**） |
+
+> `ModuleStatus.md` 与 `ChangeLog.md` 的文件头**互相写明分工**，避免以后又混在一起。
+
+### ② 三处微调
+
+1. **`AnimationAesthetics.md` 的 §9.14.2 与 §9.15.1 符号冲突已消解** —— 以 §9.15.1（第 36 批 BUG-243 的结论）为准。§9.14.2 整节改为一句指向 §9.15.1，**删除过时的「反向跟随 / `QPointF(-delta.x(), -delta.y())`」写法**。页脚同步更新到第 36 批并列出本次修正的条款号。
+2. **3 个长期失败的测试已显式标注** —— `CanvasPolish` / `StrictAudit` / `UiPolish`，写在 `ModuleStatus.md` 顶部「已知失败（既有缺陷，非本轮引入）」小节（含失败现象、`git stash` 对照结论、BugLog 对应号 = **待开 BUG**）。`Collaboration.md` 的冷启动包也加了一行「全量回归基线：94 个可执行文件中 91 通过 / 3 已知失败」，避免新对话看到 3 个红灯以为自己搞坏了什么。**本轮只标注不修。**
+3. **坐标系遗留技术债已写进后续计划** —— 无撤销栈 / 轴无刻度数字 / 曲线无交点标注，三项写进 `ModuleStatus.md` 的坐标系「未决问题」列 + `Collaboration.md` §5.2「坐标系二期」。明确写明：**「坐标系模块按用户验收为『已完工』，以上三项为二期增强，不计入本轮完工判据。」**
+
+### ③ 其它
+
+- `BugLog.md`：**BUG-238 重复登记两行各加「（重复登记，见首次出现）」注释**（不重排历史）；文末新增「**本轮观察项**」小节，记录 8 项本轮发现但**未开号**的问题（第 2/3/7 项建议从 BUG-244 起顺延）。
+- `ModuleStatus.md` 的第 25/28 批重复标题同样只加注释。
+- 规则文件收敛：`.cursorrules` 为**唯一主文件**（§0 接手清单改为七份、§5 指向 Collaboration.md、新增 §6.1 模块制与交接条款）；`.cursor/rules/smartground-project.mdc` 改为**指针副本**；`AGENTS.md` 同步。
+- `Cursor_Workflow.md` 新增 **§0「模块制开发 + 单对话单目标 + 收尾交接」**。
+- `README.md`：修正对已删除 `docs/DevGuide.md` 的引用；文档导航补齐全部 11 份文档；「下一步计划」改为指向 `Batch31_Storyboards_Pending.md`。
+
+---
+
+## 第 36 批：坐标系右键「抓画面」语义修正（2026-11-21，已完成）
+
+PM 的原话：**「按住鼠标右键，我在现实世界将鼠标从左往右移动，那么从画面来看，相当于我抓住画面往右移动。」**
+
+### ① 问题定位（先用真实事件实测，不靠猜）
+
+我先写了一个真实 `QMouseEvent` 探针，把三种状态跑出来：
+
+| 工具 | 右键拖 +60px 的实测结果 | 判定 |
+|---|---|---|
+| `CartPoint`（描点） | `origin` 变化 **0**，画面**完全不动** | 上一轮把右键改成「落点入口」后，右键**彻底失效** |
+| `CartLine`（连线） | `origin` 变化 **-60**，画面往**左** | **反了** —— 手往右、画面往左 |
+
+原因：平移增量写成了 `QPointF(-delta.x(), -delta.y())`，即**画面反向跟随**鼠标 —— 像在推一张不动的桌子，而不是抓住它。
+
+### ② 修复
+
+**`src/canvas/ToolController.cpp`**
+- `onMouseMove()` 的 `m_cartesianPanning` 分支：增量由 `QPointF(-delta.x(), -delta.y())` 改为 **`QPointF(delta.x(), delta.y())`** —— **两轴同号，且与鼠标同向**。
+- `onMousePress()` 的右键分支：改用新的 `isCartesianTool()` 统一判定（描点 / 连线 / 函数面板生效期均适用），**一律进入 `m_cartesianPanning` 抓画面**。**右键不再落点** —— 落点只有左键一途。
+- 新增 `ToolController::isCartesianTool()`。
+
+**`src/canvas/CanvasView.cpp`** — 中键平移分支维持 `!m_cartesianEngine` 条件（仅非坐标系模式生效）。中键与右键共用 `m_cartesianPanning`，自动继承修正后的符号。**坐标系平移实现仍只此一处、符号约定只有一份。**
+
+### ③ 键位分工表（已写入 `docs/AnimationAesthetics.md` 第 9.15 节）
+
+| 鼠标键 | 描点工具 | 连线工具 | 函数工具 |
+|---|---|---|---|
+| 左键 | 落点 / 拖动已有点 | 选择端点，连成线段 | 输入框回车绘制曲线 |
+| 右键 | **抓住画面拖动** | **抓住画面拖动** | **抓住画面拖动** |
+| 中键 | 抓住画面拖动 | 抓住画面拖动 | 抓住画面拖动 |
+| 双击 | 打开右侧检视面板 | 打开右侧检视面板 | 打开右侧检视面板 |
+
+### ④ 验证
+
+- `tests/CartesianRound4Test.cpp` 第 2 组改写为「right-drag grabs the picture」，四条断言全部按**手与画面同向**：鼠标右→画面右（605→665）、鼠标左→画面左、鼠标下→画面下（426→486）、鼠标上→画面上。
+- **新增第 2b 组**：连线工具与中键同样「抓画面」。**新增第 2c 组**：描点工具下右键单击**不产生任何点**（count=0）、左键仍然正常落点（count=1）。**34 项断言全绿**。
+- `CartesianRound2Test` / `CartesianRound3Test` / `CartesianRound2Shot` 的平移断言统一改用右键。
+- 全量回归：**94 个测试可执行文件 90 通过 / 4 失败**（历批同一批**改动前既有**失败项，无新增回归）；**15 个坐标系 + 字体合规相关测试全部通过**；`SmartGround.exe` Release 构建成功。
+## 第 34 批：坐标系完工 + 全项目字符集合规（2026-11-21，已完成）
+
+### ① 笛卡尔坐标系收尾：平移方向两轴同号
+
+用户第四轮反馈只剩一个极小的 bug：右键拖动时**左右正确、上下相反**。根因是平移原点增量的两个轴符号不一致 —— 水平用 `-delta.x()`（画面反向跟随），垂直却用 `+delta.y()`，于是「抓取方向」在两个轴上割裂。
+
+修复：`src/canvas/ToolController.cpp`（右键通路）与 `src/canvas/CanvasView.cpp`（中键通路）**两处同步**改为
+
+```cpp
+m_cartesianEngine->setOriginScene(
+    m_cartesianEngine->originScene() + QPointF(-delta.x(), -delta.y()));
+```
+
+**两个轴同号**，画面始终反向跟随鼠标：往下拖 → 画面往上，往左拖 → 画面往右。`tests/CartesianRound4Test.cpp` 第 2 组的四条方向断言同步改写（水平两条不变，垂直两条翻转）。至此**笛卡尔坐标系彻底完工**。
+
+### ② 全项目字符集合规
+
+**规范**（已写入 `docs/AnimationAesthetics.md` 第 10 节「字体与字符集规范」）：
+
+| 文本类型 | 字体 | 实现入口 |
+|---|---|---|
+| 中文（汉字 / CJK 标点） | `Microsoft YaHei`（微软雅黑） | `UiFonts::cjk()` |
+| 西文 / 数字 / 代码 / 标识符 | `Consolas` | `UiFonts::mono()` |
+| 混排文本 | 字体栈 `{Consolas, Microsoft YaHei}` —— 西文取 Consolas，汉字自动回退到雅黑 | `UiFonts::mixed()` / `UiFonts::forText()` |
+
+**禁用**：`Arial` / `Segoe UI` / `Microsoft YaHei UI` / `Cascadia Mono` / `Calibri` / `Cambria`（注意 `Microsoft YaHei UI` 与 `Microsoft YaHei` 是**不同字体**）。
+
+**落地内容**：
+
+- `src/ui/UiFonts.h` 补齐 `qssCjk()` / `qssMono()` / `qssMixed()`（QSS 字体族常量）、`forText(text, size, bold)`（按文本自动判别是否含 CJK）、`appDefault(base)`（应用级默认字体栈）；`ui()` 由「纯雅黑」改为 `mixed()`，**UI 框架文字里的西文不再被雅黑接管**。
+- `src/main.cpp` 设定 `a.setFont(UiFonts::appDefault(a.font()))` —— 任何未显式设字体的控件都继承合规字体栈，不会退回系统默认的 Segoe UI。
+- `src/ui/UiTheme.h` 的 `uiFont()` 指向 `UiFonts::ui()`（= `mixed()`）。
+- **约 92 处裸 `QFont(...)` 字面量**（分布在 39 个源文件）全部改走字体引擎 —— `src/` 下**不再有任何直接 `QFont(...)` 字面量**（仅 `UiFonts.h` / `UiTheme.h` 两个工厂内部保留）。
+- 21 个模块 / 渲染源文件里被误用 `UiFonts::cjk()` 的**混排标签**（`a[] 原数组`、`pa[] 父指针`、`质数库 prime[]`、`带权路径长度 WPL = Σ (a[i] × 码长)` 等）改走 `mixed()` / `forText()`；**纯中文**标签（`哈夫曼树`、`候选队列`、`编码`、`码长`、`取余`、`整除式` 等）仍保留 `cjk()`；并用脚本审计确认无「运行时把西文写进 cjk 标签」的残留。
+- `src/modules/IModule.cpp` 的 `drawLabel()` / `drawCaption()` 改走 `UiFonts::forText()`。
+- `src/ui/widgets/ToolIconButton.cpp` / `TableIconButton.cpp` 移除 `Segoe UI` / `Cambria Math` 字形依赖，改用 `UiFonts::mono()` / `mixed()` + 缺字回退 `UiFonts::cjk()`。
+- `src/ui/MainWindow.cpp` 与 `src/ui/widgets/AnnotationEditor.cpp` 的 QSS 全部改用 `UiFonts::qssMixed()` / `qssMono()` / `qssCjk()`。
+
+**守护测试**：新增 `tests/FontComplianceTest.cpp`（`SmartGroundFontCompliance`，33 项断言）—— 字体族契约、各工厂的字体族组成、应用默认字体栈、字形覆盖、**应用 QSS 不含任何违禁字体**、运行时 `QLabel`（62 个具名）/ `QAbstractButton`（46 个）字体合规、五个模块画布内文字字体合规、图结点数值字体合规。**全绿**。
+
+**回归**：93 个测试可执行文件，89 通过 / 4 失败。4 个失败（`SmartGroundCanvasPolish` / `SmartGroundPopupEdgeVerify` / `SmartGroundStrictAudit` / `SmartGroundUiPolish`）经 `git stash` 对照确认为**改动前既已存在**，与本批无关。
+
 ## 第 33 批：笛卡尔坐标系新模块（GeoGebra 对标）（2026-11-21，已完成）
 
 PM 决定本批只做一个模块：**笛卡尔坐标系**，功能对标 GeoGebra Web，并给出 12 张参考截图与 7 项明确要求（无限网格、滚轮缩放改变分度尺、第二排画笔工具、画点工具、连线工具、左侧对象列表、函数绘制），另加一条硬指标：**延迟要低，不能只有 20–30 帧**。
@@ -1627,7 +1741,7 @@ PM 对八模块逐一点评后提出七项改进，逐一落地（BUG-134 ~ BUG-
 
 ## 维护约束
 
-所有任务遵循根目录 .cursorrules 与 Cursor_Workflow.md。Codex 使用 AGENTS.md 获取项目级约束，Cursor 使用 .cursor/rules/smartground-project.mdc。修复缺陷或改变模块状态时，同步更新 BugLog.md、ModuleStatus.md 和本摘要。
+所有任务遵循根目录 .cursorrules 与 Cursor_Workflow.md。Codex 使用 AGENTS.md 获取项目级约束，Cursor 使用 .cursor/rules/smartground-project.mdc。修复缺陷或改变模块状态时，同步更新 BugLog.md、ModuleStatus.md、ChangeLog.md 和本摘要。**协作协议与交接规则见 `docs/Collaboration.md`**（模块制开发、单对话单目标、自动提醒开新对话、冷启动包、固定问候语）。
 
 代码验证以当前 Qt/CMake 配置为准。本轮 Release 与 Debug 构建均通过；`tests/` 无头自动化测试覆盖极端输入、动画中断清理、边权跟随、箭头几何、UI 状态机、单元格单线边框、就地编辑崩溃回归、画布批注层工具与渲染、快划笔画连续性、自交无白洞、形状实时预览、真像素化马赛克、批注剪贴板、两段式工具交互、插入后工具回落与双击行内编辑、批注按模块归档 / 恢复、笔刷分工具记忆、向心样条平滑、无极取色器、Backspace/Delete 删除、框选拖动与 8 向缩放手柄、透明原地行内编辑、LaTeX/笔记移动、表格上下文工具栏增删行列，以及本轮新增的「框选拖拽累计位移」「编辑态全局快捷键隔离」「色相条逐像素连续渐变与回绕」「预设标签改名」「表格增删行列不越界」，全部通过（54 个测试套件全绿）。GUI 交互和算法结果测试尚未执行。
 

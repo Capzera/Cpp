@@ -1,8 +1,10 @@
 # SmartGround project instructions
 
-For every task in this repository, treat `.cursorrules` and `Cursor_Workflow.md` as the project requirements. Read `docs/ProjectSummary.md`, `docs/ModuleStatus.md`, `docs/outlines.md`, and `docs/BugLog.md` before substantial implementation work. Keep these documents synchronized with code changes.
+For every task in this repository, treat `.cursorrules` and `Cursor_Workflow.md` as the project requirements. Before substantial implementation work, read the **seven** onboarding documents: `docs/AnimationAesthetics.md`, `docs/Architecture.md`, `docs/ModuleStatus.md`, `docs/ChangeLog.md`, `docs/Collaboration.md`, `docs/BugLog.md`, and `Cursor_Workflow.md`. Keep these documents synchronized with code changes.
 
 **Read `docs/AnimationAesthetics.md` before writing any animation code.** It is the visual constitution of this project: color semantics (color = algorithmic fact), the four edge motions and when to use each, layout layering, toggle-switch semantics, state-completeness clauses, and the pre-delivery checklist. New visual concepts go into that file first, then into the code.
+
+**Read `docs/Collaboration.md` before starting work.** It carries the collaboration protocol: one module per conversation, a single goal per conversation, the handoff rules, when to proactively suggest opening a new conversation, the new-conversation cold-start package, and the fixed greeting.
 
 ## Required collaboration and implementation rules
 
@@ -15,7 +17,7 @@ For every task in this repository, treat `.cursorrules` and `Cursor_Workflow.md`
 - Follow the OI/CSP-J/S teaching style and the visual semantics in `Cursor_Workflow.md`.
 - Keep algorithm and rendering separated through recorded `AnimFrame` sequences. Ensure build, undo, and replay start from the correct input and scene state.
 - Do not print complete source files in replies. Name changed files and functions, summarize the changes, and report build or verification results.
-- Update `docs/BugLog.md`, `docs/ModuleStatus.md`, and `docs/ProjectSummary.md` when a bug is fixed or module status changes.
+- Update `docs/BugLog.md`, `docs/ModuleStatus.md`, `docs/ChangeLog.md`, and `docs/ProjectSummary.md` when a bug is fixed or module status changes.
 
 ## Collaboration mode: PM authorization and batched execution
 
@@ -25,6 +27,7 @@ For every task in this repository, treat `.cursorrules` and `Cursor_Workflow.md`
 - Batch related requests into grouped clusters (refactor, visual/UI, interaction/animation, docs) and land them together.
 - Prefer modifying existing source over adding external libraries.
 - Keep the UI dependency-free and fully custom-drawn via `src/ui/widgets/` plus the `src/ui/UiTheme.h` design tokens; do not reintroduce native Qt input widgets.
+- **One module per conversation, one goal per conversation.** A module is complete only when the user explicitly says "passed"; never declare a module finished on your own. Do not fabricate or assume unread content; ask instead. See `docs/Collaboration.md` for the full protocol, handoff rules, and the new-conversation cold-start package.
 
 ## Canvas and layout conventions
 

@@ -1,9 +1,52 @@
 # 批 31 动画深化分镜提案（10 个模块 · 旧方案 vs 新方案对照）
 
-> **状态**：待 PM 审阅
+> **状态**：~~待 PM 审阅~~ → **已落地 4 · 部分落地 4 · 未落地 2**（2026-11-21 坐标系模块封版时核对源码后标注）
 > **提交日期**：2026-11-20
 > **前提**：批 30 的四个模块（`TrieModule` / `IntervalSchedModule` / `EulerModule` / `BipartiteModule`）已完成深化并通过验收。
 > **依据**：`docs/AnimationAesthetics.md` 新版动画美学宪法 + `Cursor_Workflow.md` 视觉语义。
+
+---
+
+## 落地状态索引（2026-11-21 核对源码后标注）
+
+> 核对方法：逐条比对本文的帧标签与 `src/modules/*.cpp` 的实际实现（`ActionType` 枚举与 `m_frames.push_back` 调用点）。
+> **已落地的部分留在本文做归档**，**未落地 / 部分落地的部分已拆出**为下一阶段输入 `docs/Batch31_Storyboards_Pending.md`。
+
+### ✅ 已落地（4 项）—— 原文保留在本文件做归档
+
+| 序 | 模块 | 落地批次 | 实际实现 | 验收测试 |
+|---|---|---|---|---|
+| 2 | `MergeSortModule` | 第 32 批重构级改造 | 独立 `MS_*` 帧族：`MS_SPLIT` / `MS_REC` / `MS_MERGE_OPEN` / `MS_CMP` / `MS_PICK` / `MS_APPEND` / `MS_COPY` / `MS_DONE`。**提案的 `MS_PICK_L` / `MS_PICK_R` 合并为单个 `MS_PICK`**。`kMsGap = 20.0` 实现「真的裂开」，`kMsTempY = 350.0` 的 `temp[] 合并输出缓冲区` 行 | `SmartGroundBatch31` |
+| 7 | `DijkstraNaiveModule` | 第 31 批 | `buildCandidateRuler()` + 标签「候选尺（按 dist 升序）」；`DJ_CANDIDATE` / `DJ_CHOOSE` / `DJ_RELAX_KEEP` 对应提案的候选尺与新旧值对比。**标签前缀为 `DJ_` 而非提案的 `DS_`** | `SmartGroundBatch31` |
+| 8 | `KruskalModule` | 第 31 批 | `KR_FIND_STEP`（逐跳 find）+ `KR_FIND_ROOT` + `KR_CYCLE`（成环反证）。**标签前缀为 `KR_` 而非提案的 `KU_`**。**缺**右侧并查集森林小树 | `SmartGroundBatch31` |
+| 9 | `DSUPathCompressionModule` | 第 31 批 | `forestHeight()` + `DP_HEIGHT` 帧（树高）+ `DSU_MERGE_SIZE`（按秩合并）+ `DSU_COMPRESS_STEP`（逐结点改写）。**标签前缀为 `DSU_` / `DP_` 而非提案的 `UF_`**。**缺**旧链虚线残影 | `SmartGroundBatch31` |
+
+### 🟡 部分落地（4 项）—— 原文已搬入 `docs/Batch31_Storyboards_Pending.md`
+
+| 序 | 模块 | 已有 | 仍缺 |
+|---|---|---|---|
+| 3 | `HeapAdjustModule` | `HG_INDEX`（结点写下标） | 常驻公式条（`2k` / `2k+1` / `⌊k/2⌋`）；数组格 ↔ 树结点引导线；值沿树边真正迁移（现仍是 `HG_SWAP` 交换） |
+| 4 | `Knapsack01Module` | `KN_CANDIDATE` + `KN_COMPARE` + `KN_DECIDE`（**比提案更完整**） | 网格右侧「转移来源」注记列；物品进度带 |
+| 6 | `TopologicalSortModule` | `TS_EDGE_DELETE` + `TS_CYCLE` + `TS_NEW_ZERO`（**比提案多**） | 入度表与图结点同序对齐；边中点 `-1` 徽标；删边 ✕ 标记 |
+| 10 | `SieveOfEratosthenesModule` | `SV_PRIME_LIST` + `SV_CROSS_BATCH`（逐个划的节奏动画） | `i*i` 起点的紫色区间标记；扫描指针轨；质数逐个飞入归档 |
+
+### ❌ 未落地（2 项）—— 原文已搬入 `docs/Batch31_Storyboards_Pending.md`
+
+| 序 | 模块 | 现状 |
+|---|---|---|
+| 1 | `QuickSortModule` | 源码中**无任何 `QS_*` 帧标签**。仍是提案描述的旧状：浮空 pivot 格 `ArrayBlock(1000, 0, "pivot")` 位于 `(400, 150)`、`showValue = false`；无递归层带；无基准值徽标；无锁定语义 |
+| 5 | `KMPNextModule` + `KMPMatchModule` | 帧标签仍是旧的 `KMP_*` / `KMPM_*`；无跨格紫色括线；无长度编码匹配条；失配时已匹配前缀不变灰 |
+
+### 审阅要点的现状
+
+本文末尾「审阅要点（请 PM 逐条确认）」的 4 项：
+
+| # | 要点 | 现状 |
+|---|---|---|
+| 1 | 是否认可「通用视觉契约」作为统一基线 | ✅ **已被实践采纳** —— 4 个已落地方案的配色与运动语义均遵循该契约 |
+| 2 | 是否有需加强 / 削弱的方案 | ⏳ **待确认** —— 部分落地的 4 项究竟补到哪一档，需 PM 定 |
+| 3 | 优先级排期（31-A/B/C/D）是否符合期望 | ⏳ **待确认** —— 已落地情况与排期不完全一致（#7 #8 #9 属 31-C 却先落地） |
+| 4 | 是否有模块希望替换成其他备选 | ✅ **部分消解** —— 备选中的「笛卡尔坐标系」已于批 32 落地并验收通过；其余备选（线段树合并版 / Bellman-Ford / Floyd / 区间 DP / 树上 DP / 状压 DP / 线性筛 / 堆综合操作 / 双向链表）仍待定 |
 
 ---
 

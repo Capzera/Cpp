@@ -79,15 +79,168 @@ m_animated=false 时必须直接设置最终图元状态，不得创建或启动
 - src/render/SceneGrid.h：隐形对齐网格。`magneticAlign()` 在 magnetRange 半径内把节点吸附到邻近节点的横纵坐标轴；`snapToCell()` 按 cell 尺寸吸附到隐形晶格；按住 Ctrl 临时关闭吸附进行自由摆放。
 - 画布左下角提供「启用对齐网格」开关，开启时显示淡色点线参考网格。
 
+## 坐标系子系统 (Cartesian Subsystem)
+
+坐标系是**自由结构**而非算法模块 —— 它没有 `AnimFrame` 录制序列、没有 `m_animated` 锁，直接操控画布。视觉语义见 `docs/AnimationAesthetics.md` 第 9 节。
+
+### 职责边界
+
+| 组件 | 文件 | 职责 | **不**负责 |
+|---|---|---|---|
+| `CartesianModule` | `src/modules/CartesianModule.*` | 降级为 `IModule` 的薄壳：提供模块名、默认输入、构建/清空入口，把实际操作委派给引擎 | 不持有几何状态 |
+| `CartesianEngine` | `src/render/CartesianElements.*` | **几何与坐标的唯一真相源**：`originScene()` / `scale` / `step`（分度尺）、`toScene()` / `toMath()` / `snapMath()` / `snappedMath()`、点 / 线段 / 曲线的增删改查、视口范围裁剪（`updateViewport()`） | 不处理鼠标事件；不画 UI |
+| `CartesianPointItem` / `CartesianSegmentItem` / `CartesianCurveItem` / `CartesianGridItem` | `src/render/CartesianElements.*` | 原生 `QGraphicsObject`，直接接管鼠标事件并自绘 | 不存算法状态 |
+| `ToolController` | `src/canvas/ToolController.*` | **坐标系画布的全部输入处理**：左键落点 / 拖点、连线选点、**右键与中键平移**、双击派发 | 不直接操作 `CartesianEngine` 内部容器，只调它的公开 API |
+| `CanvasView` | `src/canvas/CanvasView.*` | 视口变换、滚动同步、**普通画布**的左键 / 中键平移（`ScrollHandDrag` 与滚动条） | **不处理坐标系平移**（见下） |
+| `CartesianPanel` | `src/ui/widgets/CartesianPanel.*` | 左侧面板：模块下拉、坐标系设置、**对象列表**（滚动区、双击改坐标、⋮ 菜单编辑） | 不持有几何状态，刷新由引擎信号驱动 |
+| `CartesianInfoPanel` | `src/ui/widgets/CartesianInfoPanel.*` | 右侧**检视浮层**（只读），双击对象时出现 | 不提供编辑（编辑走左侧 ⋮ 菜单） |
+| `CartesianExpression` | `src/core/CartesianExpression.*` | 函数表达式解析（剥离 `f(x) =` / `y =` 前缀，容错教科书写法） | 不参与绘制 |
+
+### 平移归属：只此一处
+
+**坐标系模式下的画布平移只允许在 `ToolController` 一处实现。**
+
+- `ToolController` 用状态位 `m_cartesianPanning` 承载「正在平移」，**右键与中键共用**（右键 = 抓画面，中键 = 备用平移键）。
+- 增量计算与符号约定**只有一份**：`originScene() + QPointF(delta.x(), delta.y())` —— **两轴同号，且与鼠标同向**（手与画面同向，像抓住一张纸往外拉）。
+- `CanvasView::eventFilter()` 的中键平移分支**必须以 `!m_cartesianEngine` 为条件**（仅在非坐标系模式生效）。否则两处各自处理会导致方向与手感打架 —— 这是 BUG-242 / BUG-243 的根因所在。
+- 普通画布的平移走 `QGraphicsView::ScrollHandDrag`（`Select` 工具）或 `CanvasView` 的中键分支 + 滚动条，与坐标系是两套独立通路。
+
+### 无限画布的实现位置
+
+「无限」的正确实现是**视口驱动**，不是「数组开大」：
+
+- `ViewportFitter::setInfiniteCanvas()` 把场景矩形放宽到 ±1e7，否则 `expandSceneRect()` 依据 `itemsBoundingRect()` 算出的矩形会把平移范围**死死卡住**。
+- `CanvasView::scrollContentsBy()` 覆写为**在滚动时同步视口**，保证平移后网格立即跟上来。
+- `CartesianGridItem::boundingRect()` **跟随视口**（可预留余量），**禁止**使用巨大的固定包围盒（如 ±2000000）—— 那会让场景索引与碰撞检测退化。
+- 网格线的起止与条数**由当前视口的数学范围动态算出**，绝不预生成固定数量的网格线。
+- `CartesianEngine::updateViewport()` 依据视口数学范围裁剪曲线可见段；采样遇到**出界**时只**切断当前这一段**，绝不清空整条曲线。
+- 判据：把原点平移 10 万个单位以后，网格的**绘制像素数应与原点处基本一致**（`SmartGroundCartesianGridExtent` 断言此性质）。
+
+### 坐标系模式下关闭 SceneGrid
+
+- 对齐网格（`src/render/SceneGrid.h`）按固定 56px 画对齐辅助线，与坐标系自己的数学网格（随分度尺变化）**语义冲突、视觉打架**，进入坐标系模块时必须关闭。
+- `SceneGrid::Config` 是**全局静态状态**，切换模块时必须**显式重置**，不能指望它自己恢复默认值。
+- 同时隐藏的还有全部算法专属控件：算法输入框、构建按钮、单步 / 自动播放按钮、脚本文字开关。
+
+---
+
+## 附录：模块开发七步 + 常见陷阱
+
+> 本附录承接原 `docs/DevGuide.md`（该文件已并入本手册，内容无丢失）。
+
+### 模块开发七步
+
+**步骤 1：提出并确认动画分镜**
+说明游标、辅助图元、标签、颜色语义和关键帧。获得用户确认后，再编写模块代码。
+
+**步骤 2：创建模块骨架**
+
+```cpp
+// XxxModule.h
+#ifndef XXXMODULE_H
+#define XXXMODULE_H
+#include "IModule.h"
+#include "render/GraphElements.h"
+#include <vector>
+#include <QObject>
+
+class XxxModule : public QObject, public IModule {
+    Q_OBJECT
+public:
+    XxxModule();
+    QString getModuleName() const override;
+    QString getDefaultInput() const override;
+    void buildLayout(QGraphicsScene* scene, const QString& inputData) override;
+    std::vector<AnimFrame> runAlgorithm() override;
+    void renderFrame(const AnimFrame& frame) override;
+    void reset() override;
+private:
+    std::vector<AnimFrame> m_frames;
+};
+#endif
+```
+
+派生类**不得声明 `m_scene`**；在 `buildLayout` 中把传入的 scene 赋给 `IModule` 基类指针。
+
+**步骤 3：实现 `buildLayout`**
+解析输入数据 → 创建并定位图元到 scene → 初始化模块状态。
+
+**步骤 4：实现 `runAlgorithm`（核心）**
+使用竞赛风格代码实现算法逻辑 → 在关键状态变化处 `m_frames.push_back({...})` → 返回完整帧序列。
+
+**步骤 5：实现 `renderFrame`**
+按 `frame.type` 分支处理；`m_animated == true` 时创建 `QPropertyAnimation`，`m_animated == false` 时直接修改属性（用于撤销重绘）。
+
+**步骤 6：实现 `reset`**
+清空所有容器 → 重置指针为 `nullptr` → 准备下一次 `buildLayout`。
+
+**步骤 7：注册模块**
+`MainWindow.cpp` 构造函数中 `registeredModules.push_back(new XxxModule());`；`CMakeLists.txt` 中加入 `src/modules/XxxModule.cpp`。
+
+### 竞赛风格模板
+
+```cpp
+// 正确：静态数组模拟链表
+int head[N], to[N], nxt[N], idx;
+void add(int u, int v) {
+    to[idx] = v; nxt[idx] = head[u]; head[u] = idx++;
+}
+
+// 避免：STL容器（除非 map/set 这种不可替代的场景）
+std::vector<int> adj[N];
+```
+
+### 动画锁机制
+
+```cpp
+void XxxModule::renderFrame(const AnimFrame& step) {
+    if (step.type == ActionType::AR_SWAP) {
+        ArrayBlock* b1 = m_blocks[step.u];
+        ArrayBlock* b2 = m_blocks[step.v];
+        if (m_animated) {
+            QPropertyAnimation* anim = new QPropertyAnimation(b1, "pos");
+            anim->setDuration(400);
+            anim->start(QAbstractAnimation::DeleteWhenStopped);
+        } else {
+            b1->setPos(targetPos);
+        }
+    }
+}
+```
+
+### 常见陷阱
+
+| 陷阱 | 后果 |
+|---|---|
+| **忘记处理 `m_animated == false`** | 撤销时动画仍然播放，画面卡顿 |
+| **`ActionType` 前缀冲突** | 不同模块用了相同枚举值，渲染混乱 |
+| **静态数组未清零** | 在 `reset()` 或 `buildLayout()` 中忘记 `memset` / 重新初始化 |
+| **scene 指针管理** | 图元添加到 scene 后由 scene 负责内存管理，**不要手动 delete** |
+| **`boundingRect()` 越界裁剪** | 在方块上方 / 下方画文字时，包围盒必须向 y 轴负 / 正方向延展，否则文字被削掉 |
+| **绘制超出包围盒** | Qt 的脏区失效会漏掉那些像素，指针移动后留下**永久残影** |
+
+### 调试技巧
+
+- **验证帧序列**：在 `runAlgorithm()` 返回前打印 `m_frames.size()`。
+- **单帧调试**：在 `renderFrame()` 入口打印 `frame.type` 与 `frame.explanation`。
+- **动画锁测试**：正常播放应流畅；点击「上一步」应瞬间重绘无延迟。
+
+---
+
 ## 关键文件
 
 - src/ui/MainWindow.cpp：界面和帧播放状态管理
 - src/ui/UiTheme.h：设计令牌
+- src/ui/UiFonts.h：字体工厂（字符集唯一入口）
 - src/ui/widgets/：自研控件库
 - src/core/ViewportFitter.h：视口居中与缩放
 - src/render/SceneGrid.h：对齐网格
+- src/render/CartesianElements.h：坐标系引擎与图元
 - src/modules/IModule.cpp：共享动画实现
 - src/modules/TarjanModule.cpp：图论示例模块
 - CMakeLists.txt：唯一正式应用目标与源文件清单
 
 已知问题与修复记录见 docs/BugLog.md。
+模块完成度与未决问题见 docs/ModuleStatus.md。
+批次变更历史见 docs/ChangeLog.md。
+协作方式与交接规则见 docs/Collaboration.md。
