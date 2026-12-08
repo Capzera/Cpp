@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.pyd
+*.so
+
+# 虚拟环境（venv 放 D:\CapJongData，不在此）
+venv/
+.venv/
+
+# 运行时配置（机器相关 / 敏感）
+# 注意：runtime/ 下的 .py 是**核心源码**，必须入库；
+#       只有机器相关的产物才忽略。
+runtime/layout.json
+runtime/*.json.gz
+*.log
+
+# 模型权重（放 D:\CapJongData\models）
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.engine
+*.trt
+
+# 数据与缓存
+data/
+datasets/
+captures/
+frames/
+runs/
+*.tar
+*.tar.gz
+*.zst
+*.parquet
+
+# IDE
+.vscode/
+.idea/
+*.user
+*.user.*
+*.suo
+*.VC.db
+*.VC.VC.opendb
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store

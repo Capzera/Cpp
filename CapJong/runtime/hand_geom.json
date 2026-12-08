@@ -1,0 +1,11 @@
+{
+  "y_frac": 0.8587962962962963,
+  "h_frac": 0.13287037037037036,
+  "w_frac": 0.0494140625,
+  "x0_frac": 0.11513671875,
+  "offset_px": 0,
+  "draw_gap_frac": 0.016,
+  "n_tiles_detected": 13,
+  "sample_count": 24,
+  "note": "由 tools/vision/calibrate_hand.py 自动测出（D-138）"
+}

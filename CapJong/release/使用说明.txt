@@ -1,0 +1,15 @@
+CapJong 本机启动器
+
+双击 CapJong.exe 即可启动专用浏览器和 AI 助手。
+专用浏览器沿用 D:\CapJongData\captures\edgeprofile 中的登录状态与缓存。
+关闭专用浏览器或雀魂页面，约 3～10 秒内助手自动退出。
+重复双击不会重复启动。启动失败时会弹窗，日志位于 D:\CapJongData\logs。
+
+此 EXE 必须保留在完整项目的 release 文件夹中。
+需要本机现有 D:\CapJongData\venv、模型权重及 libriichi，不是独立安装包。
+更换电脑时必须另行准备运行环境。
+
+重建：在项目根目录执行 powershell -ExecutionPolicy Bypass -File tools\build_launcher.ps1
+
+实时 AI 对局辅助存在违规和账号处罚风险，活动场亦不能认定为豁免。
+官方依据及技术评估见 docs\Risks.md。刻意乱切不能保证免于检测或处罚。
